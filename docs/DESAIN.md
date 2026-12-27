@@ -50,7 +50,7 @@ Alur "Buat laporan", satu pertanyaan per layar: 1) Pohon mana? 2) Apa yang diker
 
 Alur Tanam: pilih paket > jumlah pohon > periksa biaya > setuju. Pilihan jarak tanam, pupuk, perawatan, dan panen sudah diisi nilai anjuran, dilipat di "Ubah pilihan".
 
-Lebar (macOS, tablet): navigasi samping menggantikan navigasi bawah, isi maksimal 720 px.
+Lebar (tablet, iPad): navigasi samping menggantikan navigasi bawah, isi maksimal 720 px.
 
 Setiap layar punya keadaan memuat, kosong, dan gagal.
 
