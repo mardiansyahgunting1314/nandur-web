@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { Logo } from "./Logo";
+
+export function KakiSitus() {
+  return (
+    <footer className="mt-16 border-t border-garis bg-putih">
+      <div className="wadah grid gap-8 py-10 md:grid-cols-[1.2fr_1fr_1.6fr]">
+        <div>
+          <Logo tinggi={28} />
+          <p className="mt-3 max-w-xs text-sm text-lumut">
+            Nandur berarti menanam. Tempat penanam, petani, dan pembeli hasil panen bertemu.
+          </p>
+        </div>
+        <nav aria-label="Kaki halaman">
+          <ul className="space-y-1 text-sm">
+            <li><Link className="tautan" href="/paket">Paket tanam</Link></li>
+            <li><Link className="tautan" href="/pohon">Jenis pohon</Link></li>
+            <li><Link className="tautan" href="/pasar">Pasar hasil panen</Link></li>
+            <li><Link className="tautan" href="/daftar">Daftar</Link></li>
+          </ul>
+        </nav>
+        <div className="text-sm text-lumut">
+          <p className="font-semibold text-tinta">Yang perlu Anda tahu</p>
+          <p className="mt-1">
+            Pembayaran di NANDUR saat ini masih simulasi: tidak ada uang yang berpindah. Proyeksi hasil
+            selalu berupa rentang dan tidak dijamin, karena pohon bergantung pada cuaca, hama, dan harga pasar.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

@@ -72,4 +72,4 @@ Setiap layar punya keadaan memuat, kosong, dan gagal.
 | Hukum Hick | Maks 6 pilihan sekaligus | Tinjau alur |
 | Aksesibilitas | Kontras >= 4.5:1, status tidak hanya warna, huruf sistem sampai 200% tidak terpotong, label pembaca layar | Uji widget dan guideline Flutter |
 
-Belum tergantikan oleh aturan ini: uji langsung dengan 5 petani, seperti rencana "Feedback dari Customer" di catatan proyek.
+Belum tergantikan oleh aturan ini: uji langsung dengan 5 petani.
