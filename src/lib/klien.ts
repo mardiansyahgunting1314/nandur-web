@@ -34,7 +34,7 @@ function bacaRincian(details: unknown): Record<string, string> {
 
 export async function kirimKe<T>(
   url: string,
-  opsi: { method?: "POST" | "PATCH"; body?: unknown } = {},
+  opsi: { method?: "POST" | "PATCH" | "DELETE"; body?: unknown } = {},
 ): Promise<HasilKirim<T>> {
   const mulai = Date.now();
   const hasil = await kirimMentah<T>(url, opsi);
@@ -55,7 +55,7 @@ const STATUS_KODE: Record<string, number> = {
 
 async function kirimMentah<T>(
   url: string,
-  opsi: { method?: "POST" | "PATCH"; body?: unknown } = {},
+  opsi: { method?: "POST" | "PATCH" | "DELETE"; body?: unknown } = {},
 ): Promise<HasilKirim<T>> {
   if (STATIS) {
     // Demo statis: tidak ada server. Permintaan dijawab oleh data contoh di peramban ini.
@@ -184,7 +184,7 @@ export async function infoDebug(): Promise<{ versi: string; target: "server" | "
 }
 
 /** Kirim ke API NANDUR lewat perantara server. `jalur` tanpa garis miring awal, mis. `investments/quote`. */
-export function kirim<T>(jalur: string, opsi: { method?: "POST" | "PATCH"; body?: unknown } = {}) {
+export function kirim<T>(jalur: string, opsi: { method?: "POST" | "PATCH" | "DELETE"; body?: unknown } = {}) {
   return kirimKe<T>(`/api/bff/${jalur}`, opsi);
 }
 

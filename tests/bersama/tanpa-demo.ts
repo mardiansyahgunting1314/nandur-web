@@ -4,7 +4,7 @@ import { expect, type Page } from "@playwright/test";
 // Alamat email dikecualikan, karena email akun bersama memang memuat kata itu.
 export const HALAMAN_TAMU = ["/", "/masuk", "/daftar", "/lupa-sandi", "/paket", "/pohon", "/pasar", "/panduan", "/debug"];
 export const HALAMAN_PERAN: Record<"Penanam" | "Petani" | "Pembeli" | "Admin", string[]> = {
-  Penanam: ["/penanam", "/lahan", "/lahan/baru", "/akun", "/debug", "/paket"],
+  Penanam: ["/penanam", "/lahan", "/lahan/baru", "/akun", "/akun/keamanan", "/akun/hak-akses", "/akun/notifikasi", "/debug", "/paket"],
   Petani: ["/petani", "/petani/permintaan", "/petani/verifikasi", "/lahan"],
   Pembeli: ["/pasar", "/pembeli/pesanan", "/pembeli/permintaan"],
   Admin: ["/admin", "/admin/petani", "/admin/lahan", "/admin/investasi", "/admin/laporan", "/admin/pesanan", "/admin/buku-dana"],

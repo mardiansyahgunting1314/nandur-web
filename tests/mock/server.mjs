@@ -60,7 +60,7 @@ async function handle(req, res) {
   }
   if (!path.startsWith('/v1/')) return send(res, 404, TIDAK_ADA);
 
-  const permintaan = { method: req.method, jalur: path.slice(3), query: Object.fromEntries(url.searchParams), token: /^Bearer\s+(.+)$/i.exec(req.headers.authorization || '')?.[1] };
+  const permintaan = { method: req.method, jalur: path.slice(3), query: Object.fromEntries(url.searchParams), token: /^Bearer\s+(.+)$/i.exec(req.headers.authorization || '')?.[1], agen: req.headers['user-agent'] };
   if (!['GET', 'HEAD'].includes(req.method)) {
     const ctype = req.headers['content-type'] || ''; const multipart = /multipart\/form-data/i.test(ctype);
     const raw = await readBody(req, multipart ? 8 * 1024 * 1024 + 65536 : 1024 * 1024);

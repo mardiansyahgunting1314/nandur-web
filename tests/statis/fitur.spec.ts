@@ -95,13 +95,15 @@ test("demo statis: akun demo tidak bisa mengganti kata sandi, dan menu debug ama
   const c = await awasi(page);
   await masukDemo(page);
   await page.getByRole("button", { name: /^Menu akun/ }).click();
-  await page.getByRole("banner").getByRole("link", { name: "Akun saya" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Profil" }).click();
   await page.waitForURL(/\/akun\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Akun saya" })).toBeVisible();
-  await page.getByLabel("Kata sandi sekarang").fill("password123");
-  await page.getByLabel("Kata sandi baru").fill("SandiBaru2026");
-  await page.getByRole("button", { name: "Ganti kata sandi" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Kata sandi akun bersama ini tidak bisa diubah" })).toBeVisible();
+  // Akun bersama: satu penjelasan, dan formulir kata sandi disembunyikan
+  await page.getByRole("navigation", { name: "Bagian akun" }).getByRole("link", { name: "Keamanan" }).click();
+  await page.waitForURL(/\/akun\/keamanan\/?$/);
+  await expect(page.getByText("Ini akun bersama untuk mencoba NANDUR.", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("Kata sandi sekarang")).toHaveCount(0);
+  await expect(page.getByText("Akun bersama hanya menampilkan perangkat ini.")).toBeVisible();
 
   await page.getByRole("button", { name: /^Menu akun/ }).click();
   await page.getByRole("link", { name: "Diagnostik" }).first().click();

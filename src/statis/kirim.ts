@@ -48,7 +48,7 @@ const denganTujuan = (next: unknown) => (data: unknown) => {
 /** Pengganti route handler /api/... pada demo statis. Alamatnya sama supaya komponen tidak perlu tahu bedanya. */
 export async function kirimStatis<T>(
   url: string,
-  opsi: { method?: "POST" | "PATCH"; body?: unknown } = {},
+  opsi: { method?: "POST" | "PATCH" | "DELETE"; body?: unknown } = {},
 ): Promise<HasilKirim<T>> {
   // Jeda singkat supaya keadaan "sedang diproses" sempat terlihat, seperti pada aplikasi sungguhan.
   await new Promise((r) => setTimeout(r, 120));

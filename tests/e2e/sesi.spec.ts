@@ -70,6 +70,7 @@ test("pembaruan token tahan terhadap permintaan serentak", async ({ page }) => {
 
 test("keluar menghapus sesi", async ({ page }) => {
   await masukDemo(page);
+  await page.getByRole("button", { name: /^Menu akun/ }).click();
   await page.getByRole("button", { name: "Keluar" }).click();
   await page.waitForURL((u) => u.pathname === "/");
   expect((await page.context().cookies()).filter((c) => c.name.startsWith("nandur_"))).toHaveLength(0);

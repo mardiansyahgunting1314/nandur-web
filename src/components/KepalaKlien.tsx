@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { rapikan } from "@/lib/jalur";
 import { kirimKe, usePindahSesi } from "@/lib/klien";
 import { label } from "@/lib/labels";
+import { Avatar } from "./Avatar";
 import { DialogKonfirmasi } from "./DialogKonfirmasi";
 import { STATIS } from "@/lib/target";
 import type { Role, User } from "@/lib/types";
@@ -25,23 +26,17 @@ export function TautanNav({ href, persis, children }: { href: string; persis?: b
   );
 }
 
-export function TombolKeluar() {
-  const [sibuk, setSibuk] = useState(false);
-  const pindah = usePindahSesi();
+/** Tautan navigasi bagian akun: tanda aktif mengikuti alamat. */
+export function TautanBagian({ href, children }: { href: string; children: ReactNode }) {
+  const aktif = rapikan(usePathname()) === href;
   return (
-    <button
-      type="button"
-      className="tombol border-putih/70 text-putih hover:bg-putih/10"
-      disabled={sibuk}
-      onClick={async () => {
-        setSibuk(true);
-        await kirimKe("/api/sesi/keluar");
-        pindah("/");
-        setSibuk(false);
-      }}
+    <Link
+      href={href}
+      aria-current={aktif ? "page" : undefined}
+      className={`flex min-h-11 items-center rounded-[10px] px-3 text-sm font-semibold ${aktif ? "bg-daun-900 text-putih" : "text-daun-900 hover:bg-daun-100"}`}
     >
-      {sibuk ? "Keluar…" : "Keluar"}
-    </button>
+      {children}
+    </Link>
   );
 }
 
@@ -75,11 +70,6 @@ export function TombolMulaiUlang({ className, onSelesai }: { className?: string;
   );
 }
 
-function inisial(nama: string): string {
-  const kata = nama.trim().split(/\s+/).filter(Boolean);
-  return ((kata[0]?.[0] ?? "") + (kata.length > 1 ? (kata[kata.length - 1][0] ?? "") : "")).toUpperCase() || "?";
-}
-
 /**
  * Menu akun di kanan atas. Pola "disclosure": tombol dengan aria-expanded, isi berupa tautan dan tombol biasa,
  * sehingga Tab berjalan wajar. Esc dan klik di luar menutup; Esc mengembalikan fokus ke tombol.
@@ -89,6 +79,7 @@ export function MenuAkun({ user, coba }: { user: User; coba: boolean }) {
   const [buka, setBuka] = useState(false);
   const [sibuk, setSibuk] = useState<Role | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
+  const [keluar, setKeluar] = useState(false);
   const bungkus = useRef<HTMLDivElement>(null);
   const tombol = useRef<HTMLButtonElement>(null);
   const idPanel = useId();
@@ -144,9 +135,7 @@ export function MenuAkun({ user, coba }: { user: User; coba: boolean }) {
         }}
         className="flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-2 text-left hover:bg-putih/10 sm:pr-3"
       >
-        <span aria-hidden className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-kunyit-500 text-sm font-bold text-daun-900">
-          {inisial(user.name)}
-        </span>
+        <Avatar nama={user.name} url={user.avatarUrl} />
         <span aria-hidden className="hidden max-w-[11rem] text-xs leading-tight sm:block">
           <span className="block truncate font-semibold">{user.name}</span>
           <span className="block truncate text-daun-100">{label("role", user.role)}</span>
@@ -163,7 +152,13 @@ export function MenuAkun({ user, coba }: { user: User; coba: boolean }) {
         <p className="truncate px-3 pt-2 text-sm font-semibold text-daun-900">{user.name}</p>
         <p className="px-3 pb-2 text-xs text-lumut">{label("role", user.role)}</p>
         <Link href="/akun" className={butir}>
-          Akun saya
+          Profil
+        </Link>
+        <Link href="/akun/keamanan" className={butir}>
+          Keamanan
+        </Link>
+        <Link href="/akun/notifikasi" className={butir}>
+          Notifikasi
         </Link>
         {coba ? (
           <div className="mt-1 border-t border-garis pt-2">
@@ -197,6 +192,22 @@ export function MenuAkun({ user, coba }: { user: User; coba: boolean }) {
             </Link>
           </div>
         ) : null}
+        <div className="mt-1 border-t border-garis pt-1">
+          <button
+            type="button"
+            className={butir}
+            disabled={keluar}
+            onClick={async () => {
+              setKeluar(true);
+              await kirimKe("/api/sesi/keluar");
+              setBuka(false);
+              pindah("/");
+              setKeluar(false);
+            }}
+          >
+            {keluar ? "Keluar…" : "Keluar"}
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -24,6 +24,8 @@ export interface OpsiPanggil {
   query?: Record<string, string | number | undefined | null>;
   /** Token akses. `undefined` = ambil dari cookie; `null` = tanpa token. */
   token?: string | null;
+  /** User-Agent peramban, diteruskan saat masuk supaya API bisa menamai perangkatnya. */
+  agen?: string | null;
 }
 
 export function susunUrl(jalur: string, query?: OpsiPanggil["query"]): string {
@@ -42,6 +44,7 @@ export async function panggilApi<T>(jalur: string, opsi: OpsiPanggil = {}): Prom
   const h: Record<string, string> = { accept: "application/json" };
   if (token) h.authorization = `Bearer ${token}`;
   if (opsi.body !== undefined) h["content-type"] = "application/json";
+  if (opsi.agen) h["user-agent"] = opsi.agen.slice(0, 300);
   let res: Response;
   try {
     res = await fetch(susunUrl(jalur, opsi.query), {

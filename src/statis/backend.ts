@@ -118,7 +118,7 @@ function cariBerkas(id: string): string | null {
 }
 
 export type Permintaan = {
-  method?: "GET" | "POST" | "PATCH";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   query?: Record<string, string | number | undefined | null>;
   body?: unknown;
   /** false: jangan sertakan sesi. */
@@ -139,6 +139,7 @@ export function panggil(jalur: string, p: Permintaan = {}): Jawaban {
     query,
     token: p.denganSesi === false ? null : (sesiKini?.akses ?? null),
     body: p.body,
+    agen: typeof navigator === "undefined" ? undefined : navigator.userAgent,
   });
   if (method !== "GET") simpan();
   return r;

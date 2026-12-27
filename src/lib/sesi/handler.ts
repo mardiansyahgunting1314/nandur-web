@@ -67,7 +67,7 @@ export async function masukDengan(
 ) {
   if (!permintaanSeasal(req.headers)) return tolakLintasSitus();
   try {
-    const { data } = await panggilApi<HasilAuth>(jalur, { method: "POST", body, token });
+    const { data } = await panggilApi<HasilAuth>(jalur, { method: "POST", body, token, agen: req.headers.get("user-agent") });
     const res = NextResponse.json({
       data: { user: data.user, tujuan: tujuanSetelahMasuk(data.user.role, next) },
     });

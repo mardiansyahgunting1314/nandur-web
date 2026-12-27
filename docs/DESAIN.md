@@ -54,6 +54,14 @@ Gagasannya: melihat kebun dari balik kaca rumah semai. Kebun ada di belakang, is
 - **Daftar:** 2 langkah. 1) Anda ingin apa? Tiga kartu: Menanam (Penanam), Mengelola kebun (Petani), Membeli hasil panen (Pembeli). 2) Nama, email, nomor HP, kata sandi dengan syarat yang tercentang saat terpenuhi.
 - **Lupa kata sandi:** 3 langkah. 1) Email. 2) Kode 6 angka, bisa ditempel, dengan "Kirim ulang" setelah 60 detik. 3) Kata sandi baru, lalu kembali ke Masuk dengan email terisi. Jawaban sama untuk email terdaftar maupun tidak. Di mode demo kodenya tampil di layar dengan keterangan "Mode demo: email tidak dikirim".
 
+## Profil (web)
+Dibuka dari foto/inisial di kanan atas: menu kecil berisi Profil, Keamanan, Notifikasi, Keluar. Tombol Keluar tidak lagi berdiri sendiri di bilah. Satu halaman `/akun` dengan navigasi samping (di 390 px menjadi tab yang bisa digulir), satu urusan per bagian:
+1. **Profil:** foto (unggah, ganti, hapus; bawaan inisial), nama, nomor HP, alamat. Email dan peran hanya dibaca.
+2. **Keamanan:** ganti kata sandi; daftar perangkat yang sedang masuk dengan tanda "Perangkat ini", tombol Keluarkan per perangkat, dan "Keluarkan semua perangkat lain".
+3. **Hak akses:** apa saja yang bisa dilakukan peran ini, dan status verifikasi dengan langkah berikutnya bila belum.
+4. **Notifikasi:** tiga saklar (Laporan kebun, Dana dan bagi hasil, Pasar dan pesanan).
+Tombol simpan hanya aktif bila ada perubahan. Akun demo: jelaskan di satu tempat apa yang tidak bisa diubah, dan sembunyikan formulir yang tidak bisa dipakai.
+
 ## Menu Debug (hanya mode demo)
 Di Akun (mobile) dan `/debug` (web). Isi: versi aplikasi, alamat server, tes koneksi dengan waktu jawab, peran aktif, antrean laporan dan alasan gagal terakhir (mobile), 50 catatan kejadian terakhir, tombol "Salin info debug". Tidak pernah memuat kata sandi, token, kode, atau nomor identitas. Tidak ikut di build non-demo.
 

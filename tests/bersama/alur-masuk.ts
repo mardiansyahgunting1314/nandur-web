@@ -54,6 +54,7 @@ export async function alurMasuk(page: Page, alamat: (jalur: string) => string, p
   await expect(page.getByText(/Menunggu|sedang diperiksa/i).first()).toBeVisible();
 
   // Keluar, lalu lupa kata sandi
+  await page.getByRole("button", { name: /^Menu akun/ }).click();
   await page.getByRole("button", { name: "Keluar" }).click();
   await page.waitForURL(pola("/"));
   await page.goto(alamat("/masuk"));
@@ -96,7 +97,7 @@ export async function alurMasuk(page: Page, alamat: (jalur: string) => string, p
   await page.waitForURL(pola("/petani"));
 
   // Ganti kata sandi di Akun: sandi sekarang salah ditolak di dekat isiannya, lalu berhasil dan tetap masuk
-  await page.goto(alamat("/akun"));
+  await page.goto(alamat("/akun/keamanan"));
   await page.getByLabel("Kata sandi sekarang").fill("bukan-sandi-saya1");
   await page.getByLabel("Kata sandi baru").fill("kebunketiga3");
   await page.getByRole("button", { name: /Ganti kata sandi/ }).click();
@@ -108,6 +109,7 @@ export async function alurMasuk(page: Page, alamat: (jalur: string) => string, p
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Petani Uji");
 
   // Akun demo bersama tidak bisa diatur ulang
+  await page.getByRole("button", { name: /^Menu akun/ }).click();
   await page.getByRole("button", { name: "Keluar" }).click();
   await page.waitForURL(pola("/"));
   await page.goto(alamat("/lupa-sandi"));

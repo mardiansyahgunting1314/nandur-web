@@ -59,6 +59,10 @@ export interface User {
   createdAt: string;
   /** Hanya ada pada akun contoh saat mode demo API menyala. */
   demo?: boolean;
+  /** Akun contoh bersama: kata sandi dan perangkat lain tidak bisa diubah. */
+  isDemo?: boolean;
+  avatarUrl?: string | null;
+  address?: string | null;
 }
 
 /** GET /admin/users/:id. Bentuk data verifikasi tidak dirinci kontrak; dibaca secara longgar. */
@@ -401,4 +405,20 @@ export interface ApiErrorBody {
   code: string;
   message: string;
   details?: unknown;
+}
+
+/** Satu sesi masuk yang masih berlaku (GET /me/sessions). */
+export interface SesiPerangkat {
+  id: string;
+  device: string;
+  createdAt: string;
+  lastUsedAt: string;
+  current: boolean;
+}
+
+/** Preferensi notifikasi (GET/PATCH /me/preferences). */
+export interface Preferensi {
+  reports: boolean;
+  funds: boolean;
+  market: boolean;
 }

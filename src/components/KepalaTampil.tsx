@@ -2,7 +2,7 @@ import Link from "@/components/Taut";
 import { STATIS } from "@/lib/target";
 import type { Role, User } from "@/lib/types";
 import { Logo } from "./Logo";
-import { MenuAkun, TautanNav, TombolKeluar } from "./KepalaKlien";
+import { MenuAkun, TautanNav } from "./KepalaKlien";
 
 const MENU: Record<Role | "TAMU", { href: string; teks: string }[]> = {
   TAMU: [
@@ -55,10 +55,7 @@ export function KepalaTampil({ user, memuat = false, coba = STATIS }: { user: Us
         </Link>
         <div className="order-2 ml-auto flex items-center gap-2 sm:order-3">
           {memuat ? null : user ? (
-            <>
-              <MenuAkun user={user} coba={coba || Boolean(user.demo)} />
-              <TombolKeluar />
-            </>
+            <MenuAkun user={user} coba={coba || Boolean(user.demo)} />
           ) : (
             <>
               <Link href="/masuk" className="tombol border-putih/70 text-putih hover:bg-putih/10">

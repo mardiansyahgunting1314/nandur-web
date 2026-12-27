@@ -8,7 +8,7 @@ import { COOKIE_SEGAR } from "@/lib/sesi/konfig";
 // Perantara tipis: peramban -> route handler ini -> API NANDUR dengan token dari cookie httpOnly.
 // Hanya jalur yang terdaftar yang diteruskan.
 const ID = "[0-9a-fA-F-]{8,64}";
-const IZIN: { method: "POST" | "PATCH"; pola: RegExp }[] = [
+const IZIN: { method: "POST" | "PATCH" | "DELETE"; pola: RegExp }[] = [
   { method: "POST", pola: /^investments\/quote$/ },
   { method: "POST", pola: /^investments$/ },
   { method: "POST", pola: new RegExp(`^investments/${ID}/(pay-simulated|cancel)$`) },
@@ -27,17 +27,20 @@ const IZIN: { method: "POST" | "PATCH"; pola: RegExp }[] = [
   { method: "POST", pola: /^demands$/ },
   { method: "POST", pola: new RegExp(`^demands/${ID}/close$`) },
   { method: "POST", pola: /^auth\/change-password$/ },
+  { method: "DELETE", pola: new RegExp(`^me/sessions/${ID}$`) },
+  { method: "POST", pola: /^me\/sessions\/revoke-others$/ },
+  { method: "PATCH", pola: /^me\/preferences$/ },
 ];
 
-async function teruskan(req: NextRequest, method: "POST" | "PATCH", bagian: string[]) {
+async function teruskan(req: NextRequest, method: "POST" | "PATCH" | "DELETE", bagian: string[]) {
   if (!permintaanSeasal(req.headers)) return tolakLintasSitus();
   const jalur = bagian.join("/");
   if (!IZIN.some((i) => i.method === method && i.pola.test(jalur))) {
     return galatJson(404, "NOT_FOUND", "Tindakan ini tidak tersedia.");
   }
   try {
-    const body = await bacaJson(req);
-    if (jalur === "auth/change-password") {
+    const body = method === "DELETE" ? undefined : await bacaJson(req);
+    if (body && jalur === "auth/change-password") {
       // Refresh token sesi ini ditambahkan di server (peramban tidak pernah melihatnya), supaya sesi ini
       // tetap masuk dan hanya sesi lain yang dicabut.
       const rt = req.cookies.get(COOKIE_SEGAR)?.value;
@@ -57,4 +60,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ jalur: str
 }
 export async function PATCH(req: NextRequest, ctx: { params: Promise<{ jalur: string[] }> }) {
   return teruskan(req, "PATCH", (await ctx.params).jalur);
+}
+export async function DELETE(req: NextRequest, ctx: { params: Promise<{ jalur: string[] }> }) {
+  return teruskan(req, "DELETE", (await ctx.params).jalur);
 }

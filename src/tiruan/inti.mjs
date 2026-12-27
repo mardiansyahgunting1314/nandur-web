@@ -107,6 +107,15 @@ function hashSandi(sandi) {
   return `h1$${a.toString(16).padStart(8, '0')}${b.toString(16).padStart(8, '0')}`;
 }
 
+/** Ringkasan perangkat dari User-Agent, misalnya "Chrome di macOS". Tanpa User-Agent: "Peramban". */
+export function ringkasPerangkat(agen) {
+  const a = String(agen || '');
+  if (!a) return 'Peramban';
+  const sistem = /Android/i.test(a) ? 'Android' : /iPhone|iPad|iOS/i.test(a) ? 'iOS' : /Mac OS X|Macintosh/i.test(a) ? 'macOS' : /Windows/i.test(a) ? 'Windows' : /Linux/i.test(a) ? 'Linux' : '';
+  const app = /NANDUR/i.test(a) ? 'Aplikasi NANDUR' : /Edg\//.test(a) ? 'Edge' : /Firefox\//.test(a) ? 'Firefox' : /Chrome\//.test(a) ? 'Chrome' : /Safari\//.test(a) ? 'Safari' : 'Peramban';
+  return sistem ? `${app} di ${sistem}` : app;
+}
+
 export function buatBackend(opsi = {}) {
   const dasarBerkas = typeof opsi.dasarBerkas === 'string' ? opsi.dasarBerkas.replace(/\/+$/, '') : '/v1';
   const ttlAkses = (Number.isFinite(Number(opsi.ttlAksesDetik)) && opsi.ttlAksesDetik != null ? Number(opsi.ttlAksesDetik) : 900) * 1000;
@@ -197,7 +206,7 @@ export function buatBackend(opsi = {}) {
   }
 
   // ---------- tampilan objek ----------
-  const vUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, verificationStatus: u.verificationStatus, rejectionReason: u.rejectionReason ?? null, createdAt: u.createdAt, ...(u.demo ? { demo: true } : {}) });
+  const vUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, verificationStatus: u.verificationStatus, rejectionReason: u.rejectionReason ?? null, createdAt: u.createdAt, avatarUrl: u.avatarUploadId ? uploadUrl(u.avatarUploadId) : null, address: u.address ?? null, isDemo: Boolean(u.demo), ...(u.demo && modeDemo ? { demo: true } : {}) });
   const ref = (id) => { const u = db.users.find((x) => x.id === id); return { id, name: u?.name ?? '' }; };
   function vLand(l, withDocs) { const { documents, ...rest } = l; const o = { ...rest, ownerName: ref(l.ownerId).name }; if (withDocs) o.documents = documents; return o; }
   function vPackage(p) {
@@ -372,8 +381,10 @@ export function buatBackend(opsi = {}) {
   }
 
   // ---------- auth ----------
+  let perangkatKini = 'Peramban';
   function issue(userId, family = uuid()) {
-    if (!auth.families.has(family)) auth.families.set(family, { userId, revoked: false });
+    if (!auth.families.has(family)) auth.families.set(family, { userId, revoked: false, device: perangkatKini, createdAt: now(), lastUsedAt: now() });
+    else auth.families.get(family).lastUsedAt = now();
     const accessToken = 'at_' + heksAcak(24); const refreshToken = 'rt_' + heksAcak(32);
     auth.access.set(accessToken, { userId, family, exp: Date.now() + ttlAkses });
     auth.refresh.set(refreshToken, { family, used: false, exp: Date.now() + REFRESH_TTL });
@@ -511,8 +522,43 @@ export function buatBackend(opsi = {}) {
   R('GET', '/me', ANY, (c) => vUser(c.user));
   R('PATCH', '/me', ANY, (c) => {
     const b = check(c.body).str('name', { optional: true }).str('phone', { optional: true }).done();
+    const isi = c.body && typeof c.body === 'object' ? c.body : {};
+    if (isi.address !== undefined && isi.address !== null && (typeof isi.address !== 'string' || isi.address.length > 300)) throw E.validation({ address: 'Alamat paling panjang 300 huruf.' });
+    if (isi.avatarUploadId !== undefined && isi.avatarUploadId !== null) {
+      const up = isUuid(isi.avatarUploadId) ? db.uploads.find((x) => x.id === isi.avatarUploadId) : null;
+      if (!up || up.ownerId !== c.user.id || up.visibility !== 'PUBLIC' || !/^image\//.test(up.type)) throw E.validation({ avatarUploadId: 'Foto profil tidak sah. Unggah ulang fotonya.' });
+    }
     if (b.name !== undefined) c.user.name = b.name; if (b.phone !== undefined) c.user.phone = b.phone;
+    if (isi.address !== undefined) c.user.address = isi.address === null || isi.address.trim() === '' ? null : isi.address.trim();
+    if (isi.avatarUploadId !== undefined) c.user.avatarUploadId = isi.avatarUploadId;
     return vUser(c.user);
+  });
+  // Perangkat yang masuk: satu baris per sesi yang masih berlaku; sesi ini di urutan pertama.
+  const sesiHidup = (userId) => [...auth.families].filter(([id, f]) => f.userId === userId && !f.revoked && [...auth.refresh.values()].some((t) => t.family === id && !t.used && t.exp > Date.now()));
+  R('GET', '/me/sessions', ANY, (c) => sesiHidup(c.user.id)
+    .filter(([id]) => !c.user.demo || id === c.family)
+    .map(([id, f]) => ({ id, device: f.device ?? 'Peramban', createdAt: f.createdAt ?? c.user.createdAt, lastUsedAt: f.lastUsedAt ?? f.createdAt ?? c.user.createdAt, current: id === c.family }))
+    .sort((a, b) => Number(b.current) - Number(a.current) || b.lastUsedAt.localeCompare(a.lastUsedAt)));
+  R('DELETE', '/me/sessions/:id', ANY, (c) => {
+    const f = auth.families.get(c.params.id);
+    if (!f || f.userId !== c.user.id || f.revoked) throw E.notFound('Perangkat');
+    if (c.user.demo && c.params.id !== c.family) throw E.akunDemo();
+    f.revoked = true;
+    return out(204);
+  });
+  R('POST', '/me/sessions/revoke-others', ANY, (c) => {
+    if (c.user.demo) throw E.akunDemo();
+    cabutSemua(c.user.id, c.family);
+    return out(204);
+  });
+  const vPref = (u) => ({ reports: u.prefs?.reports ?? true, funds: u.prefs?.funds ?? true, market: u.prefs?.market ?? true });
+  R('GET', '/me/preferences', ANY, (c) => vPref(c.user));
+  R('PATCH', '/me/preferences', ANY, (c) => {
+    const isi = c.body && typeof c.body === 'object' ? c.body : {}; const salah = {};
+    for (const k of ['reports', 'funds', 'market']) if (isi[k] !== undefined && typeof isi[k] !== 'boolean') salah[k] = 'Harus berupa ya atau tidak.';
+    if (Object.keys(salah).length) throw E.validation(salah);
+    c.user.prefs = { ...vPref(c.user), ...Object.fromEntries(['reports', 'funds', 'market'].filter((k) => isi[k] !== undefined).map((k) => [k, isi[k]])) };
+    return vPref(c.user);
   });
   R('POST', '/me/verification', ['FARMER'], (c) => {
     const b = check(c.body).str('idNumber').str('bankName').str('bankAccount').str('bankHolder').uuid('ktpUploadId').done();
@@ -954,6 +1000,7 @@ export function buatBackend(opsi = {}) {
     let route, m;
     for (const r of routes) { if (r.method === method && (m = r.re.exec(path))) { route = r; break; } }
     if (!route) throw E.notFound('Alamat');
+    perangkatKini = ringkasPerangkat(req.agen);
     const session = sesiDari(req.token); const user = session?.user ?? null;
     if (route.roles) { if (!user) throw E.unauth(); if (route.roles !== ANY && !route.roles.includes(user.role)) throw E.forbidden(); }
     const query = {}; for (const [k, v] of Object.entries(req.query || {})) if (v !== undefined && v !== null) query[k] = String(v);

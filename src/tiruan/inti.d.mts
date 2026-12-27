@@ -25,7 +25,9 @@ export interface BerkasMasuk {
 }
 
 export interface PermintaanTiruan {
-  method: 'GET' | 'POST' | 'PATCH';
+  /** User-Agent pemanggil, untuk nama perangkat pada daftar sesi. */
+  agen?: string | null;
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   /** Jalur setelah /v1, misalnya "/packages" atau "/investments/<id>/pay-simulated". */
   jalur: string;
   query?: Record<string, string | number | boolean | null | undefined>;
@@ -86,4 +88,6 @@ export interface BackendTiruan {
   berkasPublik(id: string, token?: string | null): BerkasKeluar | null;
 }
 
+/** Ringkasan perangkat dari User-Agent, misalnya "Chrome di macOS". */
+export declare function ringkasPerangkat(agen?: string | null): string;
 export declare function buatBackend(opsi?: OpsiBackend): BackendTiruan;
