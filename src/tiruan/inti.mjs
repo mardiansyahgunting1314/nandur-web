@@ -86,7 +86,7 @@ const E = {
   forbidden: (msg = 'Anda tidak punya izin untuk tindakan ini.') => new ApiError(403, 'FORBIDDEN', msg),
   notFound: (what = 'Data') => new ApiError(404, 'NOT_FOUND', `${what} tidak ditemukan.`),
   conflict: (msg) => new ApiError(409, 'CONFLICT', msg),
-  akunDemo: () => new ApiError(409, 'DEMO_ACCOUNT', 'Kata sandi akun demo bersama tidak bisa diubah. Daftar akun sendiri untuk mencoba fitur ini.'),
+  akunDemo: () => new ApiError(409, 'DEMO_ACCOUNT', 'Kata sandi akun bersama ini tidak bisa diubah. Daftar akun sendiri untuk memakai fitur ini.'),
   kodeSalah: () => new ApiError(400, 'INVALID_CODE', 'Kode salah atau sudah tidak berlaku. Minta kode baru lalu coba lagi.'),
   sandiSalah: () => new ApiError(400, 'WRONG_PASSWORD', 'Kata sandi saat ini salah. Periksa lagi lalu coba ulang.'),
   terlaluSering: () => new ApiError(429, 'RATE_LIMITED', 'Terlalu banyak percobaan untuk email ini. Tunggu 15 menit, lalu coba lagi.'),
@@ -502,7 +502,7 @@ export function buatBackend(opsi = {}) {
   R('POST', '/demo/switch-role', null, (c) => {
     if (!modeDemo) throw E.notFound('Alamat');
     if (!c.user) throw E.unauth();
-    if (!c.user.demo) throw E.forbidden('Ganti peran hanya tersedia untuk akun demo.');
+    if (!c.user.demo) throw E.forbidden('Ganti peran hanya tersedia untuk akun contoh.');
     const b = check(c.body).oneOf('role', ENUM.Role).done();
     const target = db.users.find((u) => u.demo && u.role === b.role);
     auth.families.get(c.family).revoked = true;
@@ -898,7 +898,7 @@ export function buatBackend(opsi = {}) {
   function petaniDemo(c) {
     if (!modeDemo) throw E.notFound('Alamat');
     if (!c.user) throw E.unauth();
-    if (!c.user.demo || c.user.role !== 'FARMER') throw E.forbidden('Tindakan contoh ini hanya tersedia untuk akun demo petani.');
+    if (!c.user.demo || c.user.role !== 'FARMER') throw E.forbidden('Tindakan contoh ini hanya tersedia untuk akun contoh petani.');
   }
   const fotoContoh = () => { const u = db.uploads.find((x) => x.id === sid(K.upload, 5) && x.visibility === 'PUBLIC') ?? db.uploads.find((x) => x.visibility === 'PUBLIC'); return u ? [u.id] : []; };
   // Demo saja: POST /demo/sample-report { investmentId } -> Report (201), lewat POST /reports.

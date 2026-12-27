@@ -86,16 +86,16 @@ test("akun: profil tampil, dan akun demo tidak bisa mengganti kata sandi", async
   await page.getByLabel("Kata sandi sekarang").fill("password123");
   await page.getByLabel("Kata sandi baru").fill("SandiBaru2026");
   await page.getByRole("button", { name: "Ganti kata sandi" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Akun coba dipakai bersama" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Kata sandi akun bersama ini tidak bisa diubah" })).toBeVisible();
 });
 
 test("menu debug: versi, tes koneksi, catatan, dan salinan tanpa data rahasia", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await masukDemo(page);
   await page.getByRole("button", { name: /^Menu akun/ }).click();
-  await page.getByRole("link", { name: "Debug" }).first().click();
+  await page.getByRole("link", { name: "Diagnostik" }).first().click();
   await page.waitForURL("**/debug");
-  await expect(page.getByRole("heading", { level: 1, name: "Menu Debug" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Diagnostik" })).toBeVisible();
   const versi = page.locator("dt", { hasText: "Versi aplikasi" }).locator("xpath=following-sibling::dd");
   await expect(versi).toHaveText(/\d+\.\d+\.\d+/);
   await expect(page.locator("dt", { hasText: "Peran aktif" }).locator("xpath=following-sibling::dd")).toContainText("Penanam");
@@ -104,10 +104,10 @@ test("menu debug: versi, tes koneksi, catatan, dan salinan tanpa data rahasia", 
   await expect(page.getByRole("status").filter({ hasText: /Berhasil · \d+ ms/ })).toBeVisible();
   await expect(page.getByRole("list", { name: "Catatan kejadian" }).getByRole("listitem").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Salin info debug" }).click();
+  await page.getByRole("button", { name: "Salin info diagnostik" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Tersalin" })).toBeVisible();
   const salinan = await page.evaluate(() => navigator.clipboard.readText());
-  expect(salinan).toContain("Info debug NANDUR");
+  expect(salinan).toContain("Info diagnostik NANDUR");
   expect(salinan).toMatch(/Versi: \d+\.\d+\.\d+/);
   expect(salinan).toContain("Peran aktif: Penanam");
   expect(salinan.toLowerCase()).not.toContain("password123"); // jalur /auth/change-password boleh tampil; isi kata sandi tidak

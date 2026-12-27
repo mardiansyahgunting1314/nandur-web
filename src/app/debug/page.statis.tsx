@@ -3,5 +3,5 @@ import { layar } from "@/layar/debug";
 import { HalamanStatis } from "@/statis/HalamanStatis";
 
 export default function Halaman() {
-  return <HalamanStatis layar={layar} judul="Debug" />;
+  return <HalamanStatis layar={layar} judul="Diagnostik" />;
 }

@@ -152,7 +152,7 @@ export function unggahBerkas(bytes: Uint8Array, nama: string, visibility: string
     simpan();
     if (!bisaSimpan && gudang() !== null) {
       // Kuota penyimpanan peramban habis: jangan biarkan berkas hanya ada di memori lalu hilang diam-diam.
-      return { status: 400, body: { error: { code: "VALIDATION_ERROR", message: "Penyimpanan demo di peramban ini penuh. Tekan “Mulai ulang demo”, lalu coba lagi.", details: { file: "Penyimpanan demo penuh." } } } };
+      return { status: 400, body: { error: { code: "VALIDATION_ERROR", message: "Penyimpanan di peramban ini penuh. Mulai ulang data contoh dari halaman Diagnostik, lalu coba lagi.", details: { file: "Penyimpanan penuh." } } } };
     }
   }
   return r;

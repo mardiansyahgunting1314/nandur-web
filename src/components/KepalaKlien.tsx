@@ -193,7 +193,7 @@ export function MenuAkun({ user, coba }: { user: User; coba: boolean }) {
             ) : null}
             {STATIS ? <TombolMulaiUlang className={butir} onSelesai={() => setBuka(false)} /> : null}
             <Link href="/debug" className={butir}>
-              Debug
+              Diagnostik
             </Link>
           </div>
         ) : null}

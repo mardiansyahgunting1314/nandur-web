@@ -2,7 +2,7 @@ import type { HasilKirim } from "@/lib/klien";
 
 // Pengganti src/statis/kirim.ts pada build server (lihat resolveAlias di next.config.ts), supaya
 // backend contoh untuk demo statis tidak ikut terkirim ke pengguna aplikasi sungguhan.
-const PESAN = "Tindakan ini hanya ada pada demo statis.";
+const PESAN = "Tindakan ini tidak tersedia di sini.";
 
 export async function kirimStatis<T>(): Promise<HasilKirim<T>> {
   return { ok: false, pesan: PESAN, kode: "NOT_FOUND", rincian: {} };

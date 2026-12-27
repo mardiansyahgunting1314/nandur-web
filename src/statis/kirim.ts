@@ -108,7 +108,7 @@ const MAKS_BERKAS_DEMO = 300 * 1024;
 /** Pengganti /api/unggah pada demo statis. Berkas disimpan di peramban ini saja. */
 export async function unggahStatis(file: File, visibility: "PUBLIC" | "PRIVATE"): Promise<HasilKirim<{ id: string; url: string }>> {
   if (file.size > MAKS_BERKAS_DEMO) {
-    const pesan = "Pada demo, berkas paling besar 300 KB. Pilih berkas yang lebih kecil.";
+    const pesan = "Berkas paling besar 300 KB. Pilih berkas yang lebih kecil.";
     return { ok: false, pesan, kode: "VALIDATION_ERROR", rincian: { file: pesan } };
   }
   let bytes: Uint8Array;
@@ -129,5 +129,5 @@ export function tesKoneksiStatis(): { ok: boolean; ms: number; keterangan: strin
   const ms = Math.round(performance.now() - mulai);
   return r.status === 200
     ? { ok: true, ms, keterangan: "Tidak ada server. Data contoh di peramban ini menjawab." }
-    : { ok: false, ms, keterangan: "Data contoh di peramban ini tidak terbaca. Tekan “Mulai ulang demo”." };
+    : { ok: false, ms, keterangan: "Data contoh di peramban ini tidak terbaca. Mulai ulang data contoh." };
 }

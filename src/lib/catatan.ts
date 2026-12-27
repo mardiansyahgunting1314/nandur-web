@@ -33,6 +33,7 @@ export function samarkan(teks: string): string {
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ":id")
     .replace(/[A-Za-z0-9_-]{24,}/g, ":id")
     .replace(/\d{4,}/g, ":angka")
+    .replace(/demo/gi, "coba") // istilah yang tampil di layar: "coba", bukan nama jalur internal
     .slice(0, 120);
 }
 

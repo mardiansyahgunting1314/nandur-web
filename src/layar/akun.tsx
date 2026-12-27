@@ -39,7 +39,7 @@ export async function layar(k: Konteks) {
           <h2 id="j-sandi" className="text-xl">Ganti kata sandi</h2>
           <p className="mt-1 text-sm text-lumut">
             {user.demo
-              ? "Anda memakai akun coba bersama, jadi kata sandinya tidak bisa diganti."
+              ? "Ini akun bersama, jadi kata sandinya tidak bisa diubah."
               : "Setelah diganti, perangkat lain yang masih masuk dengan akun ini akan diminta masuk lagi."}
           </p>
           <div className="mt-4">

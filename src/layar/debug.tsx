@@ -9,7 +9,7 @@ export async function layar(k: Konteks) {
   const user = await k.pengguna();
   return (
     <div className="wadah py-10">
-      <JudulHalaman judul="Menu Debug">
+      <JudulHalaman judul="Diagnostik">
         Keterangan teknis untuk membantu mencari sebab bila ada yang tidak berjalan. Salin lalu kirim ke tim NANDUR saat melapor masalah.
       </JudulHalaman>
       <div className="mt-6">

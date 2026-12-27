@@ -10,7 +10,7 @@ import { SyaratSandi, sandiLayak } from "./SyaratSandi";
 const JEDA_KIRIM_ULANG = 60;
 
 function pesanGalat(kode: string, pesan: string): string {
-  if (kode === "DEMO_ACCOUNT") return "Akun coba dipakai bersama, jadi kata sandinya tidak bisa diubah.";
+  if (kode === "DEMO_ACCOUNT") return "Kata sandi akun bersama ini tidak bisa diubah. Daftar akun sendiri untuk memakai fitur ini.";
   if (kode === "EMAIL_NOT_CONFIGURED") return "Server ini belum bisa mengirim email, jadi kode tidak dapat dikirim. Hubungi pengelola NANDUR.";
   if (kode === "RATE_LIMITED") return "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.";
   return pesan;

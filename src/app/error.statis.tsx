@@ -6,7 +6,7 @@ export default function Galat({ reset }: { error: Error; reset: () => void }) {
       <div role="alert" className="mx-auto max-w-xl rounded-xl border border-bahaya bg-bahaya-100 p-6">
         <h1 className="text-xl">Halaman ini belum bisa ditampilkan</h1>
         <p className="mt-2 text-sm">
-          Ada yang tidak beres. Coba lagi. Bila masih gagal, buka Debug di kaki halaman lalu mulai ulang data contoh.
+          Ada yang tidak beres. Coba lagi. Bila masih gagal, buka Diagnostik di kaki halaman lalu mulai ulang data contoh.
         </p>
         <button type="button" className="tombol tombol-utama mt-4" onClick={() => reset()}>
           Coba lagi

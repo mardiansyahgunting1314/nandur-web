@@ -20,7 +20,7 @@ Web ini hanya antarmuka. Semua data dan semua hitungan uang berasal dari [NANDUR
 | Admin | Ringkasan antrean, tinjauan laporan, investasi dan pencairan dana, pemeriksaan petani, pemeriksaan lahan, pesanan, buku dana |
 | Petani | Ringkasan singkat, pesanan masuk, verifikasi akun, Lahan saya, dan permintaan pembeli. Tugas dan laporan dikerjakan dari aplikasi mobile |
 | Semua yang masuk | Akun: ubah nama dan nomor HP, ganti kata sandi |
-| Mode demo | Menu Debug (`/debug`): versi, target, tes koneksi, catatan kejadian tanpa isi formulir, salin info |
+| Mode coba | Diagnostik (`/debug`): versi, target, tes koneksi, catatan kejadian tanpa isi formulir, salin info |
 
 Tangkapan layar ada di [docs/screenshots](docs/screenshots).
 

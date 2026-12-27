@@ -158,7 +158,7 @@ export async function tesKoneksi(): Promise<{ ok: boolean; ms: number; keteranga
       const res = await fetch("/api/debug/koneksi", { headers: { accept: "application/json" }, cache: "no-store", credentials: "same-origin" });
       const b = (await res.json().catch(() => null)) as { data?: { ok?: boolean; ms?: number; status?: number } } | null;
       const d = b?.data;
-      if (!res.ok || !d) hasil = { ok: false, ms: Date.now() - mulai, keterangan: "Tes koneksi tidak tersedia di luar mode demo." };
+      if (!res.ok || !d) hasil = { ok: false, ms: Date.now() - mulai, keterangan: "Tes koneksi tidak tersedia." };
       else if (d.ok) hasil = { ok: true, ms: d.ms ?? 0, keterangan: "Server NANDUR menjawab." };
       else hasil = { ok: false, ms: d.ms ?? 0, keterangan: d.status ? `Server NANDUR menjawab dengan galat ${d.status}.` : "Server NANDUR tidak bisa dihubungi dari web ini." };
     } catch {

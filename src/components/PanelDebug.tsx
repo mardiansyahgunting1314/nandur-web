@@ -93,7 +93,7 @@ export function PanelDebug({ nama, peran }: { nama: string | null; peran: string
 
   function teksSalin(): string {
     const baris = [
-      "Info debug NANDUR (web)",
+      "Info diagnostik NANDUR (web)",
       `Waktu: ${new Date().toISOString()}`,
       `Versi: ${info?.versi ?? "tidak diketahui"}`,
       `Target: ${info ? (info.target === "statis" ? "statis di peramban" : "aplikasi server") : "tidak diketahui"}`,
@@ -223,13 +223,13 @@ export function PanelDebug({ nama, peran }: { nama: string | null; peran: string
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button type="button" className="tombol tombol-utama" onClick={salin}>
-          Salin info debug
+          Salin info diagnostik
         </button>
         <p role="status" className={`text-sm font-semibold ${tersalin === "gagal" ? "text-bahaya" : "text-daun-700"}`}>
           {tersalin === "ya" ? "Tersalin. Tempel di pesan Anda ke tim NANDUR." : tersalin === "gagal" ? "Peramban menolak menyalin. Salin sendiri teks pada kotak di bawah." : ""}
         </p>
       </div>
-      <textarea ref={cadangan} hidden readOnly aria-label="Info debug untuk disalin" className="isian angka min-h-48 text-xs" />
+      <textarea ref={cadangan} hidden readOnly aria-label="Info diagnostik untuk disalin" className="isian angka min-h-48 text-xs" />
     </div>
   );
 }

@@ -31,7 +31,7 @@ export function KakiSitus({ contoh = false }: { contoh?: boolean }) {
       <div className="border-t border-garis">
         <p className="wadah flex flex-wrap items-center gap-x-4 gap-y-1 py-4 text-xs text-lumut">
           <span>{contoh ? "Versi pratinjau. Data berupa contoh dan pembayaran berupa simulasi." : "Versi pratinjau. Pembayaran berupa simulasi."}</span>
-          {contoh ? <Link className="tautan" href="/debug">Debug</Link> : null}
+          {contoh ? <Link className="tautan" href="/debug">Diagnostik</Link> : null}
         </p>
       </div>
     </footer>
