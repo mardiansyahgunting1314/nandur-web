@@ -27,7 +27,35 @@ Kontras teks minimal 4.5:1. Status selalu warna + kata.
 Judul **Bricolage Grotesque** 600–700. Isi **Plus Jakarta Sans** 400–600. Angka uang dan ukuran memakai tabular figures. Skala 13, 15, 17, 21, 28, 40, 56. Isi minimal 15 di web, 16 di mobile.
 
 ## Bentuk
-Kisi 4 px. Sudut 6 px untuk input/tombol, 12 px untuk kartu. Pemisah memakai garis, bukan bayangan. Hindari gradien, emoji sebagai ikon, dan kartu di dalam kartu. Sasaran sentuh minimal 48 px di mobile.
+Kisi 4 px. Sudut 14 px untuk input/tombol, 22 px untuk kartu. Hindari emoji sebagai ikon dan kartu di dalam kartu. Permukaan, sudut, dan bayangan mengikuti bagian "Kaca" di bawah. Sasaran sentuh minimal 48 px di mobile.
+
+## Kaca (versi 0.2)
+Gagasannya: melihat kebun dari balik kaca rumah semai. Kebun ada di belakang, isi ada di atas kaca buram. Kaca hanya terlihat bagus bila ada sesuatu di belakangnya, jadi latar bukan warna polos.
+
+**Latar "Kebun pagi".** Satu gambar vektor buatan sendiri, dipakai di semua layar: langit kabut kehijauan, matahari kunyit yang lembut di kanan atas, dan tiga lapis bukit/tajuk (daun-100, daun-500, daun-700) di bawah. Diam saat digulir. Layar masuk, daftar, lupa kata sandi, splash, dan beranda memakai versi penuh yang kontrasnya kuat. Layar kerja memakai versi tenang.
+
+| Permukaan | Isi | Buram | Tepi |
+|---|---|---|---|
+| kaca | putih 72% | 20 px | 1 px putih 70%, ditambah garis dalam terang di sisi atas |
+| kaca-tebal (formulir, tabel, alur laporan, dialog) | putih 90% | 24 px | sama |
+| kaca-gelap (navigasi, kartu ringkasan dana) | daun-900 78% | 20 px | 1 px putih 16% |
+
+- Bayangan satu tingkat saja: `0 12px 32px rgb(18 55 42 / .14)`.
+- Tombol utama tetap **padat** daun-700, bukan kaca, supaya jelas mana yang ditekan. Tombol kedua kaca-tebal bertepi daun-700.
+- Input kaca-tebal dengan tepi lumut yang jelas.
+- **Terbaca lebih dulu.** Kontras >= 4.5:1 dihitung terhadap bagian latar yang paling buruk di belakang kaca. Teks kecil tidak boleh langsung di atas gambar latar.
+- **Layar petani dipakai di bawah matahari:** alur laporan memakai kaca-tebal dan latar tenang.
+- **Ringan.** Buram sungguhan hanya untuk bilah navigasi, dialog, dan panel masuk. Kartu dalam daftar memakai isi tembus pandang tanpa buram, supaya HP murah tidak tersendat.
+- Bila pengguna memilih kurangi transparansi, kontras tinggi, atau browser tidak mendukung buram, kaca menjadi putih/daun-900 padat. Bila memilih kurangi gerak, tidak ada animasi.
+- Gerak: satu momen saja di layar masuk (panel naik pelan, tunas tumbuh). Di layar lain hanya umpan balik tekan.
+
+## Masuk, daftar, lupa kata sandi
+- **Masuk:** logo, satu kalimat ajakan, email, kata sandi (tombol lihat), "Lupa kata sandi?" tepat di bawah kata sandi, tombol Masuk, tombol akun demo (mode demo), tautan Daftar.
+- **Daftar:** 2 langkah. 1) Anda ingin apa? Tiga kartu: Menanam (Penanam), Mengelola kebun (Petani), Membeli hasil panen (Pembeli). 2) Nama, email, nomor HP, kata sandi dengan syarat yang tercentang saat terpenuhi.
+- **Lupa kata sandi:** 3 langkah. 1) Email. 2) Kode 6 angka, bisa ditempel, dengan "Kirim ulang" setelah 60 detik. 3) Kata sandi baru, lalu kembali ke Masuk dengan email terisi. Jawaban sama untuk email terdaftar maupun tidak. Di mode demo kodenya tampil di layar dengan keterangan "Mode demo: email tidak dikirim".
+
+## Menu Debug (hanya mode demo)
+Di Akun (mobile) dan `/debug` (web). Isi: versi aplikasi, alamat server, tes koneksi dengan waktu jawab, peran aktif, antrean laporan dan alasan gagal terakhir (mobile), 50 catatan kejadian terakhir, tombol "Salin info debug". Tidak pernah memuat kata sandi, token, kode, atau nomor identitas. Tidak ikut di build non-demo.
 
 ## Bahasa
 Indonesia yang sederhana, sapaan "Anda". Pakai kata pengguna: Tanam, Monitoring, Panen, Lahan, Tugas, Laporan, Pasar. "Dana titipan", bukan "escrow". Tombol menyebut tindakan: "Kirim laporan". Pesan gagal menyebut sebab dan langkah berikutnya. Rupiah: `Rp1.250.000`.

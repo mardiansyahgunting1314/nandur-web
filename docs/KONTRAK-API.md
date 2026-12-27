@@ -56,6 +56,10 @@ POST /auth/register {name,email,phone,password(min 8),role: INVESTOR|FARMER|BUYE
 POST /auth/login {email,password} -> sama
 POST /auth/refresh {refreshToken} -> {accessToken, refreshToken}
 POST /auth/logout {refreshToken} -> 204
+POST /auth/forgot-password {email} -> 202 {sent:true, demoCode?}. Jawaban sama untuk email terdaftar atau tidak. demoCode (6 angka) HANYA saat DEMO_MODE dan email terdaftar. Tanpa DEMO_MODE dan tanpa pengirim email: 503 EMAIL_NOT_CONFIGURED untuk semua email.
+POST /auth/reset-password {email, code, password(min 8)} -> 204. Kode salah/kedaluwarsa/habis percobaan: 400 INVALID_CODE. Kode berlaku 15 menit, 5 percobaan, sekali pakai, disimpan sebagai hash; kode baru membatalkan yang lama; sukses mencabut semua refresh token. Akun demo bersama (demo@nandor.com dan akun contoh ganti peran) -> 409 DEMO_ACCOUNT di kedua endpoint, supaya kata sandi demo tidak berubah.
+POST /auth/change-password {currentPassword, newPassword(min 8)} dengan token -> 204; refresh token lain dicabut; 400 WRONG_PASSWORD; akun demo 409 DEMO_ACCOUNT.
+PATCH /me {name?, phone?} -> User (bila belum ada)
 GET /me ; PATCH /me {name?,phone?}
 POST /me/verification {idNumber, bankName, bankAccount, bankHolder, ktpUploadId} (FARMER) -> User; status jadi PENDING
 
