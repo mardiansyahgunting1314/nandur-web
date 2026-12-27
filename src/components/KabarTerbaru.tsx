@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Taut";
 import { tanggalJam } from "@/lib/format";
 import { tautanKabar } from "@/lib/kabar";
 import type { Notification, Role } from "@/lib/types";

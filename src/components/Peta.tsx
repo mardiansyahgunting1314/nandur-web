@@ -1,4 +1,5 @@
 "use client";
+import { alamatPenuh } from "@/lib/jalur";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 
@@ -45,7 +46,7 @@ export function Peta({ titik, tinggi = 360, label, zoomTunggal = 13 }: { titik: 
           const isi =
             `<strong>${esc(t.judul)}</strong>` +
             (t.keterangan ? `<br>${esc(t.keterangan)}` : "") +
-            (t.href ? `<br><a href="${esc(t.href)}">Lihat rincian</a>` : "");
+            (t.href ? `<br><a href="${esc(alamatPenuh(t.href))}">Lihat rincian</a>` : "");
           tanda.bindPopup(isi);
           batas.push([t.lat, t.lng]);
         }

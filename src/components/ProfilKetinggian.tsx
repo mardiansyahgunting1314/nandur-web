@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Taut";
 import { angka } from "@/lib/format";
 import { label } from "@/lib/labels";
 import type { Species } from "@/lib/types";

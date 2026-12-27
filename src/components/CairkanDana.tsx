@@ -1,7 +1,6 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { kirim } from "@/lib/klien";
+import { kirim, useSegarkan } from "@/lib/klien";
 import { DialogKonfirmasi } from "./DialogKonfirmasi";
 
 const TAHAP = [
@@ -12,7 +11,7 @@ const TAHAP = [
 
 /** Pencairan dana titipan ke petani. Selalu lewat konfirmasi; jumlah dihitung dan diperiksa server. */
 export function CairkanDana({ idInvestasi, kode, petani, sisaDana }: { idInvestasi: string; kode: string; petani: string; sisaDana: string }) {
-  const router = useRouter();
+  const segarkan = useSegarkan();
   const [buka, setBuka] = useState(false);
   const [tahap, setTahap] = useState("");
   const [sibuk, setSibuk] = useState(false);
@@ -32,7 +31,7 @@ export function CairkanDana({ idInvestasi, kode, petani, sisaDana }: { idInvesta
     setBuka(false);
     setBerhasil(`${dipilih?.nama ?? "Dana"} untuk ${kode} sudah dicairkan.`);
     setTahap("");
-    router.refresh();
+    segarkan();
   }
 
   return (

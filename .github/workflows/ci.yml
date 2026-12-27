@@ -106,3 +106,37 @@ jobs:
           name: playwright-gagal
           path: test-results/
           retention-days: 7
+
+  statis:
+    name: Cerita demo pada build statis (target GitHub Pages)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Versi Playwright
+        id: pw
+        run: echo "versi=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.versi }}
+      - name: Pasang Chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Pasang pustaka sistem Chromium
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      # Konfigurasi Playwright membangun demo statis, lalu melayaninya di bawah /nandur-web.
+      - run: npm run test:statis
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-statis-gagal
+          path: test-results/
+          retention-days: 7

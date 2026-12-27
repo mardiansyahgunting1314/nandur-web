@@ -1,7 +1,6 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
-import { kirim } from "@/lib/klien";
+import { kirim, useSegarkan } from "@/lib/klien";
 import { DialogKonfirmasi } from "./DialogKonfirmasi";
 
 /**
@@ -31,7 +30,7 @@ export function TombolAksi({
   setelah?: string;
   berhasil?: string;
 }) {
-  const router = useRouter();
+  const segarkan = useSegarkan();
   const id = useId();
   const [buka, setBuka] = useState(false);
   const [sibuk, setSibuk] = useState(false);
@@ -51,8 +50,7 @@ export function TombolAksi({
     }
     setBuka(false);
     setSelesai(true);
-    if (setelah) router.push(setelah);
-    router.refresh();
+    segarkan(setelah);
   }
 
   const perluDialog = Boolean(konfirmasi || alasan);

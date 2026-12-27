@@ -6,6 +6,8 @@ Web ini hanya antarmuka. Semua data dan semua hitungan uang berasal dari [NANDUR
 
 > Status: **demo**. Semua data contoh fiktif dan pembayaran disimulasikan: tidak ada uang yang berpindah.
 
+**Coba langsung di peramban: <https://mardiansyahgunting1314.github.io/nandur-web/>** (demo statis, lihat [Demo statis di GitHub Pages](#demo-statis-di-github-pages)).
+
 ![Beranda NANDUR](docs/screenshots/beranda.png)
 
 ## Yang bisa dicoba
@@ -53,6 +55,36 @@ Tombol "Masuk dengan akun demo" tampil saat `npm run dev`. Pada build produksi t
 5. **Petani** (aplikasi mobile): catat panen dan tawarkan di Pasar.
 6. **Pembeli**: buka *Pasar*, pesan hasil panen. **Petani** membuka *Ringkasan* lalu mengonfirmasi dan menandai sudah dikirim. **Pembeli** menekan *Barang sudah saya terima*. Bagi hasil tampil di *Buku dana* admin dan di buku dana investasi penanam.
 
+## Demo statis di GitHub Pages
+
+Alamat: <https://mardiansyahgunting1314.github.io/nandur-web/>. Diterbitkan ulang otomatis setiap ada push ke `main` oleh [.github/workflows/pages.yml](.github/workflows/pages.yml); bila lint, periksa tipe, tes unit, atau cerita demo gagal, penerbitan tidak berjalan.
+
+API NANDUR belum di-hosting. Karena itu ada target build kedua: demo yang seluruhnya berjalan di peramban, tanpa server. Layar, tampilan, dan teksnya sama dengan aplikasi sungguhan karena keduanya memakai kode layar yang sama (`src/layar`). Masuk dengan tombol **Masuk dengan akun demo** (atau `demo@nandor.com` / `password123`), lalu pakai **Ganti peran** di pita atas.
+
+Bedanya dengan aplikasi sungguhan:
+
+| | Aplikasi sungguhan (`npm run build`) | Demo statis (`npm run build:statis`) |
+|---|---|---|
+| Data | NANDUR API | Data contoh fiktif di peramban Anda (`localStorage`). Orang lain tidak melihat perubahan Anda. Tombol **Mulai ulang demo** mengembalikannya ke awal |
+| Masuk | Sesi sungguhan: token di cookie httpOnly, penjaga peran di server | Bukan autentikasi sungguhan. Hanya akun contoh; penjagaan peran hanya di peramban |
+| Pendaftaran | Ada | Dimatikan, supaya tidak ada yang mengisi data pribadi asli |
+| Laporan dan panen petani | Dikirim dari aplikasi HP | Tombol **Kirim laporan contoh** dan **Catat panen contoh** di halaman Petani |
+| Alamat halaman rinci | `/paket/<id>` | `/paket/detail/?id=<id>` (id dibuat saat berjalan, jadi tidak bisa dijadikan berkas lebih dulu). Alamat gaya lama dialihkan lewat `404.html` |
+| Jaringan | Peramban hanya bicara dengan web ini | Tidak ada panggilan API sama sekali; hanya ubin peta OpenStreetMap |
+| Belum ada | | Notifikasi, unggah berkas, dan keamanan sesi (cookie, CSRF, rotasi token) tidak berlaku di sini |
+
+Mencoba demo statis di komputer sendiri:
+
+```bash
+npm run build:statis   # hasil di folder out/
+npm run start:statis   # http://localhost:3320/nandur-web/
+npm run test:statis    # cerita demo pada build statis, desktop dan lebar 390 px
+```
+
+Awalan alamat diatur dengan `NANDUR_BASE_PATH` (bawaan `/nandur-web`; kosongkan untuk domain sendiri). `npm run build:statis` memakai folder kerja `.next` yang sama dengan `npm run build`, jadi jalankan `npm run build` lagi sebelum `npm start`, dan jangan menjalankannya bersamaan dengan `npm run dev`.
+
+Cara kerjanya: `next.config.ts` memilih target dari `NANDUR_TARGET`. Pada target statis hanya berkas `*.statis.tsx` yang menjadi rute, sehingga route handler, `proxy.ts`, dan halaman server tidak ikut dibangun. Tiap `page.statis.tsx` menjalankan layar yang sama di peramban lewat `src/statis/HalamanStatis.tsx`, dengan data dari `src/tiruan/inti.mjs`, yaitu logika yang sama dengan mock kontrak untuk tes.
+
 ## Perintah
 
 | Perintah | Guna |
@@ -63,6 +95,8 @@ Tombol "Masuk dengan akun demo" tampil saat `npm run dev`. Pada build produksi t
 | `npm run typecheck` | Periksa tipe TypeScript (strict) |
 | `npm test` | Tes unit (Vitest): format, label, sesi dan pembaruan token, keamanan pengalihan |
 | `npm run test:e2e` | Playwright: membangun web, menyalakan mock kontrak, lalu menjalankan cerita demo dan tes sesi |
+| `npm run build:statis`, `npm run start:statis` | Build demo statis ke `out/` dan melayaninya di bawah `/nandur-web` (port 3320) |
+| `npm run test:statis` | Playwright pada build statis: cerita demo di desktop dan 390 px, tanpa panggilan API, tanpa galat konsol, tanpa 404 |
 | `npm run mock` | Mock API mengikuti kontrak, data di memori |
 | `npm run screenshots` | Mengambil ulang tangkapan layar ke `docs/screenshots` (butuh web dan API yang sedang berjalan) |
 
@@ -100,17 +134,22 @@ Semua dibaca **di server saat berjalan**, bukan saat build, sehingga satu hasil 
 ```
 src/
   proxy.ts            Pembaruan token, pengalihan tamu dan peran
-  app/                Halaman (App Router) dan route handler
+  app/                Rute (App Router): page.tsx untuk aplikasi server, page.statis.tsx untuk demo statis
     api/sesi/         Masuk, daftar, keluar, akun demo, ganti peran
     api/bff/          Perantara ke API untuk tindakan yang terdaftar
     api/berkas/       Perantara berkas bersesi
     api/sehat/        Cek hidup
+  layar/              Isi tiap halaman, dipakai oleh kedua target lewat antarmuka Konteks (lib/konteks.ts)
+  statis/             Khusus demo statis: backend di peramban, penyimpanan, pita demo, kepala halaman
+  tiruan/inti.mjs     Logika API contoh tanpa ketergantungan Node; dipakai mock kontrak dan demo statis
   components/         Komponen antarmuka; LingkarTahun.tsx adalah cincin kemajuan
   lib/                types (bentuk kontrak), labels (satu peta kata untuk enum), format, sesi
 tests/
   unit/               Vitest
   e2e/                Playwright
-  mock/server.mjs     Mock API mengikuti kontrak
+  statis/             Playwright untuk demo statis
+  mock/server.mjs     Mock API mengikuti kontrak (adaptor HTTP tipis di atas src/tiruan/inti.mjs)
+  alat/               Server berkas statis untuk mencoba demo, pengambil tangkapan layar
 docs/                 Kontrak API, sistem desain, tangkapan layar
 ```
 

@@ -13,7 +13,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["tests/mock/**"],
+    files: ["tests/mock/**", "src/tiruan/**"],
     rules: { "@typescript-eslint/no-unused-vars": "off" },
   },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "test-results/**", "playwright-report/**"]),

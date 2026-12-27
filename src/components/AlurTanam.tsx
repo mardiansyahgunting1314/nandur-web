@@ -1,9 +1,8 @@
 "use client";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/Taut";
 import { useEffect, useRef, useState } from "react";
 import { angka, jarakTanam, rentangRupiah, rupiah } from "@/lib/format";
-import { kirim } from "@/lib/klien";
+import { kirim, useSegarkan } from "@/lib/klien";
 import { ANJURAN, PENJELASAN, label, pilihan, type LabelGroup } from "@/lib/labels";
 import type { Investment, Quote } from "@/lib/types";
 import { BagiHasil } from "./BagiHasil";
@@ -63,7 +62,7 @@ function Pilihan({
 }
 
 export function AlurTanam({ paket }: { paket: RingkasPaket }) {
-  const router = useRouter();
+  const segarkan = useSegarkan();
   const jarakAnjuran = paket.spacingOptions[0] ?? "";
   const [langkah, setLangkah] = useState<1 | 2 | 3>(1);
   const [jumlah, setJumlah] = useState(String(paket.minTrees));
@@ -119,7 +118,7 @@ export function AlurTanam({ paket }: { paket: RingkasPaket }) {
       setGalat(r.pesan);
       return;
     }
-    router.push(`/penanam/investasi/${r.data.id}/bayar`);
+    segarkan(`/penanam/investasi/${r.data.id}/bayar`);
   }
 
   const ubahJumlah = (selisih: number) => {

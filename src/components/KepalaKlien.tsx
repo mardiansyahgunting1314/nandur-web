@@ -1,13 +1,15 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Taut";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { kirimKe } from "@/lib/klien";
+import { rapikan } from "@/lib/jalur";
+import { kirimKe, usePindahSesi } from "@/lib/klien";
 import { label } from "@/lib/labels";
+import { STATIS } from "@/lib/target";
 import type { Role } from "@/lib/types";
 
 export function TautanNav({ href, persis, children }: { href: string; persis?: boolean; children: ReactNode }) {
-  const jalur = usePathname();
+  const jalur = rapikan(usePathname());
   const aktif = persis ? jalur === href : jalur === href || jalur.startsWith(`${href}/`);
   return (
     <Link
@@ -24,6 +26,7 @@ export function TautanNav({ href, persis, children }: { href: string; persis?: b
 
 export function TombolKeluar() {
   const [sibuk, setSibuk] = useState(false);
+  const pindah = usePindahSesi();
   return (
     <button
       type="button"
@@ -32,7 +35,8 @@ export function TombolKeluar() {
       onClick={async () => {
         setSibuk(true);
         await kirimKe("/api/sesi/keluar");
-        window.location.assign("/");
+        pindah("/");
+        setSibuk(false);
       }}
     >
       {sibuk ? "Keluar…" : "Keluar"}
@@ -46,12 +50,15 @@ const URUTAN: Role[] = ["INVESTOR", "FARMER", "BUYER", "ADMIN"];
 export function GantiPeran({ peranKini }: { peranKini: Role }) {
   const [sibuk, setSibuk] = useState<Role | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
+  const pindah = usePindahSesi();
   async function ganti(role: Role) {
     setSibuk(role);
     setGalat(null);
     const r = await kirimKe<{ tujuan: string }>("/api/sesi/ganti-peran", { body: { role } });
-    if (r.ok) window.location.assign(r.data.tujuan);
-    else {
+    if (r.ok) {
+      pindah(r.data.tujuan);
+      if (STATIS) setSibuk(null);
+    } else {
       setGalat(r.pesan);
       setSibuk(null);
     }
@@ -59,7 +66,8 @@ export function GantiPeran({ peranKini }: { peranKini: Role }) {
   return (
     <div className="bg-kunyit-500 text-daun-900">
       <div className="wadah flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-xs">
-        <span className="font-semibold">Mode demo · data fiktif</span>
+        {/* Pada demo statis, pita "Ini demo" di atasnya sudah mengatakan hal yang sama. */}
+        {STATIS ? null : <span className="font-semibold">Mode demo · data fiktif</span>}
         <div role="group" aria-label="Ganti peran" className="flex flex-wrap items-center gap-1">
           <span className="mr-1">Ganti peran:</span>
           {URUTAN.map((r) => (

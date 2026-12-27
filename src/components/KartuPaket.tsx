@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Taut";
 import { lamaBulan, angka, rentangRupiah, rupiah } from "@/lib/format";
 import { label } from "@/lib/labels";
 import type { Package } from "@/lib/types";

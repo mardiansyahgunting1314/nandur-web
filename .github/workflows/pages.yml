@@ -1,0 +1,103 @@
+name: Demo statis ke GitHub Pages
+
+# Setiap push ke main: periksa (lint, tipe, tes unit, cerita demo pada build statis), lalu terbitkan
+# demo statis ke GitHub Pages. Bila satu pemeriksaan gagal, penerbitan tidak berjalan.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  periksa:
+    name: ${{ matrix.nama }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nama: Lint
+            perintah: npm run lint
+          - nama: Periksa tipe
+            perintah: npm run typecheck
+          - nama: Tes unit
+            perintah: npm test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: ${{ matrix.perintah }}
+
+  bangun:
+    name: Build statis dan cerita demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Situs proyek GitHub Pages dilayani di /<nama-repo>/.
+      NANDUR_BASE_PATH: /${{ github.event.repository.name }}
+      NANDUR_SITE_URL: https://${{ github.repository_owner }}.github.io
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build statis
+        run: npm run build:statis
+      - name: Versi Playwright
+        id: pw
+        run: echo "versi=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.versi }}
+      - name: Pasang Chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Pasang pustaka sistem Chromium
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      # Cerita demo dijalankan pada berkas yang sama persis dengan yang akan diterbitkan.
+      - name: Cerita demo pada build statis (desktop dan 390 px)
+        run: npm run test:statis
+        env:
+          E2E_STATIS_SUDAH_DIBANGUN: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-statis-gagal
+          path: test-results/
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  terbitkan:
+    name: Terbitkan ke GitHub Pages
+    needs: [periksa, bangun]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.terbit.outputs.page_url }}
+    steps:
+      - id: terbit
+        uses: actions/deploy-pages@v4

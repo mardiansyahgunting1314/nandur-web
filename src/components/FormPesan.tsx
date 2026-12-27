@@ -1,8 +1,9 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Taut";
 import { useState } from "react";
 import { kirim } from "@/lib/klien";
 import { angka, rupiah } from "@/lib/format";
+import { STATIS } from "@/lib/target";
 import type { Order } from "@/lib/types";
 import { DialogKonfirmasi } from "./DialogKonfirmasi";
 import { Pesan } from "./Keadaan";
@@ -96,7 +97,7 @@ export function FormPesan({ idHasil, satuan, tersedia, hargaSatuan }: { idHasil:
           aria-describedby="p-alamat"
         />
         <p id="p-alamat" className={`petunjuk ${rincian.shippingAddress ? "font-semibold !text-bahaya" : ""}`}>
-          {rincian.shippingAddress ?? "Tulis lengkap: jalan, desa atau kelurahan, kecamatan, kota, dan kode pos."}
+          {rincian.shippingAddress ?? (STATIS ? "Demo: tulis alamat contoh saja, jangan alamat asli Anda." : "Tulis lengkap: jalan, desa atau kelurahan, kecamatan, kota, dan kode pos.")}
         </p>
       </div>
       <button type="submit" className="tombol tombol-utama min-h-12 w-full" disabled={Boolean(galatJumlah)}>

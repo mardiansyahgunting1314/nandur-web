@@ -1,12 +1,11 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { kirim } from "@/lib/klien";
+import { kirim, useSegarkan } from "@/lib/klien";
 import { DialogKonfirmasi } from "./DialogKonfirmasi";
 
 /** Tinjauan laporan petani: setujui, atau minta perbaikan dengan alasan wajib. */
 export function TinjauLaporan({ idLaporan, kegiatan }: { idLaporan: string; kegiatan: string }) {
-  const router = useRouter();
+  const segarkan = useSegarkan();
   const id = useId();
   const [mode, setMode] = useState<"setuju" | "perbaiki" | null>(null);
   const [catatan, setCatatan] = useState("");
@@ -28,7 +27,7 @@ export function TinjauLaporan({ idLaporan, kegiatan }: { idLaporan: string; kegi
       return;
     }
     setMode(null);
-    router.refresh();
+    segarkan();
   }
 
   const buka = (m: "setuju" | "perbaiki") => {

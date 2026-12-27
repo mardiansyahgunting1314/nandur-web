@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Taut";
 import { useState } from "react";
-import { kirimKe } from "@/lib/klien";
+import { kirimKe, usePindahSesi } from "@/lib/klien";
 import { Pesan } from "./Keadaan";
 
 const PERAN = [
@@ -12,6 +12,7 @@ const PERAN = [
 
 export function FormDaftar({ next, peranAwal }: { next?: string; peranAwal: string }) {
   const [sibuk, setSibuk] = useState(false);
+  const pindah = usePindahSesi();
   const [galat, setGalat] = useState<string | null>(null);
   const [rincian, setRincian] = useState<Record<string, string>>({});
 
@@ -37,7 +38,7 @@ export function FormDaftar({ next, peranAwal }: { next?: string; peranAwal: stri
           body: { name: f.get("name"), email: f.get("email"), phone: f.get("phone"), password: f.get("password"), role: f.get("role"), next },
         });
         if (r.ok) {
-          window.location.assign(r.data.tujuan);
+          pindah(r.data.tujuan);
           return;
         }
         setSibuk(false);

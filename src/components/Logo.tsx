@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 // Logo NANDUR. Satu-satunya tempat berkas logo dirujuk, supaya mudah diganti.
 // Berkas sumber: public/logo (salinan dari nandur-api/docs/logo). Jangan digambar ulang atau diwarnai ulang.
+import { aset } from "@/lib/target";
 
 const BERKAS = {
   terang: { src: "/logo/logo.svg", rasio: 331 / 100 },
@@ -21,7 +22,7 @@ export function Logo({
   const b = BERKAS[ragam];
   return (
     <img
-      src={b.src}
+      src={aset(b.src)}
       alt="NANDUR"
       height={tinggi}
       width={Math.round(tinggi * b.rasio)}

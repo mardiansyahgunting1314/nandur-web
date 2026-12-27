@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Taut";
 
 export function TabSaring({ dasar, nama, kini, pilihan, label }: { dasar: string; nama: string; kini?: string; pilihan: { value: string; label: string }[]; label: string }) {
   const semua = [{ value: "", label: "Semua" }, ...pilihan];

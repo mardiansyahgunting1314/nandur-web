@@ -1,19 +1,21 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Taut";
 import { useState } from "react";
-import { kirimKe } from "@/lib/klien";
+import { kirimKe, usePindahSesi } from "@/lib/klien";
+import { STATIS } from "@/lib/target";
 import { Pesan } from "./Keadaan";
 
 export function FormMasuk({ next, demo }: { next?: string; demo: boolean }) {
   const [sibuk, setSibuk] = useState<"masuk" | "demo" | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
+  const pindah = usePindahSesi();
 
   async function masuk(url: string, body: Record<string, unknown>, jenis: "masuk" | "demo") {
     setSibuk(jenis);
     setGalat(null);
     const r = await kirimKe<{ tujuan: string }>(url, { body: { ...body, next } });
     if (r.ok) {
-      window.location.assign(r.data.tujuan);
+      pindah(r.data.tujuan);
       return;
     }
     setSibuk(null);
@@ -27,6 +29,12 @@ export function FormMasuk({ next, demo }: { next?: string; demo: boolean }) {
   return (
     <div className="space-y-5">
       {galat ? <Pesan jenis="gagal">{galat}</Pesan> : null}
+      {STATIS ? (
+        <Pesan jenis="info">
+          Demo ini hanya mengenal akun contoh <strong>demo@nandor.com</strong> dengan kata sandi <strong>password123</strong>.
+          Jangan isi email atau kata sandi asli Anda.
+        </Pesan>
+      ) : null}
       <form
         className="space-y-4"
         onSubmit={(e) => {
@@ -63,7 +71,7 @@ export function FormMasuk({ next, demo }: { next?: string; demo: boolean }) {
           </button>
         </div>
       ) : null}
-      <p className="text-sm text-lumut">
+      <p className={STATIS ? "hidden" : "text-sm text-lumut"}>
         Belum punya akun? <Link href={next ? `/daftar?next=${encodeURIComponent(next)}` : "/daftar"} className="tautan">Daftar</Link>
       </p>
     </div>

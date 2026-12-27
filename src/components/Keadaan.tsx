@@ -1,4 +1,5 @@
-import Link from "next/link";
+import Link from "@/components/Taut";
+import { alamatPenuh } from "@/lib/jalur";
 import type { ReactNode } from "react";
 
 /** Keadaan kosong: apa yang belum ada dan langkah berikutnya. */
@@ -28,7 +29,7 @@ export function Gagal({ pesan, ulang }: { pesan: string; ulang?: string }) {
       <p className="font-semibold text-bahaya">Data belum bisa dimuat</p>
       <p className="mt-1 text-sm text-tinta">{pesan}</p>
       {ulang ? (
-        <a href={ulang} className="tombol tombol-kedua mt-3">
+        <a href={alamatPenuh(ulang)} className="tombol tombol-kedua mt-3">
           Coba lagi
         </a>
       ) : null}

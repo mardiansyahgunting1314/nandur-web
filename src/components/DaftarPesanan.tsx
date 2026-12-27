@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Taut";
 import type { ReactNode } from "react";
 import { angka, rupiah, tanggal } from "@/lib/format";
 import type { Order } from "@/lib/types";

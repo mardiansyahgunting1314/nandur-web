@@ -11,7 +11,10 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "mock": "node tests/mock/server.mjs",
-    "screenshots": "node tests/alat/tangkap-layar.mjs"
+    "screenshots": "node tests/alat/tangkap-layar.mjs",
+    "build:statis": "NANDUR_TARGET=statis next build",
+    "start:statis": "node tests/alat/layani-statis.mjs",
+    "test:statis": "playwright test -c playwright.statis.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.1",
