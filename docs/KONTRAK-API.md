@@ -118,5 +118,8 @@ GET /admin/ledger ; GET /admin/orders
 - Order COMPLETED: komisi 5%, sisanya dibagi tiga; investasi COMPLETED bila seluruh stok panen terjual.
 - Milestone: PLANTING butuh laporan PENANAMAN; GROWING butuh PEMUPUKAN atau PERAWATAN; PRE_HARVEST butuh PENGUKURAN dan status GROWING/HARVESTED.
 
-## Akun contoh (sandi `Nandur123!`, hanya data dev)
-admin@nandur.test, penanam@nandur.test, petani@nandur.test, pembeli@nandur.test
+## Mode demo (hanya bila DEMO_MODE=true, selalu mati di produksi)
+Akun utama untuk web dan mobile: `demo@nandur.com`, sandi `password123`, peran awal INVESTOR.
+Objek User mendapat kolom opsional `demo: true` untuk empat akun contoh. Bila ada, klien menampilkan "Ganti peran".
+POST /demo/switch-role {role: INVESTOR|FARMER|BUYER|ADMIN} dengan token akun demo -> {user, accessToken, refreshToken} milik akun contoh peran itu. Refresh token lama dicabut. Selain akun demo: 403. Bila mode demo mati: 404.
+Akun contoh lain dengan sandi yang sama: admin@nandur.test, petani@nandur.test, pembeli@nandur.test. Semua data fiktif.
