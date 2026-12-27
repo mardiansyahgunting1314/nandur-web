@@ -83,4 +83,15 @@ describe("profil", () => {
     const pulih = buatBackend({ keadaan: JSON.parse(JSON.stringify(b.ekspor())) });
     expect(data(pulih.tangani({ method: "GET", jalur: "/me/preferences", token }))).toEqual({ reports: true, funds: true, market: false });
   });
+
+  it.each([true, false])("saklar dana %s menentukan apakah kabar pembayaran dibuat", (funds) => {
+    const b = buatBackend();
+    const token = masuk(b, UA_MAC, "demo@nandor.com", "password123").accessToken;
+    const kabar = () => data<{ title: string }[]>(b.tangani({ method: "GET", jalur: "/notifications?pageSize=100", token })).filter((n) => n.title === "Pembayaran diterima").length;
+    b.tangani({ method: "PATCH", jalur: "/me/preferences", token, body: { funds } });
+    const sebelum = kabar();
+    const tertunda = data<{ id: string; status: string }[]>(b.tangani({ method: "GET", jalur: "/investments?pageSize=100", token })).find((i) => i.status === "PENDING_PAYMENT")!;
+    expect(b.tangani({ method: "POST", jalur: `/investments/${tertunda.id}/pay-simulated`, token, body: {} }).status).toBe(200);
+    expect(kabar() - sebelum).toBe(funds ? 1 : 0);
+  });
 });

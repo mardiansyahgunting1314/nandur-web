@@ -141,7 +141,15 @@ export function buatBackend(opsi = {}) {
     const e = { id: nid('ledger'), type, amount, investmentId: o.investmentId ?? null, orderId: o.orderId ?? null, userId: o.userId ?? null, note: o.note ?? '', createdAt: o.at ?? now() };
     db.ledger.push(e); return e;
   }
+  // Jenis notifikasi mengikuti pemetaan nandur-api. Judul di luar daftar (verifikasi akun, antrean admin) selalu dikirim.
+  const JENIS_NOTIF = {
+    reports: ['Laporan baru dari kebun', 'Laporan disetujui', 'Laporan perlu diperbaiki', 'Tugas baru', 'Pohon sudah ditanam', 'Lahan disetujui', 'Lahan ditolak'],
+    funds: ['Pembayaran diterima', 'Menunggu pembayaran', 'Dana dicairkan', 'Bagi hasil diterima'],
+    market: ['Pohon Anda dipanen', 'Pesanan baru', 'Pesanan dikonfirmasi', 'Pesanan dikirim', 'Pesanan selesai'],
+  };
   function notify(userId, title, body, link = null, o = {}) {
+    const jenis = Object.keys(JENIS_NOTIF).find((k) => JENIS_NOTIF[k].includes(title));
+    if (jenis && db.users.find((u) => u.id === userId)?.prefs?.[jenis] === false) return;
     db.notifications.push({ id: nid('notif'), userId, title, body, link, readAt: o.readAt ?? null, createdAt: o.at ?? now() });
   }
   function price(pkg, b) {
