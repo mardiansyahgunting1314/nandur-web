@@ -24,7 +24,7 @@ function pembaru(): Pembaru {
   return g.__nandurPembaru;
 }
 
-const AREA_TERTUTUP = ["/penanam", "/pembeli", "/admin", "/petani", "/notifikasi"];
+const AREA_TERTUTUP = ["/penanam", "/pembeli", "/admin", "/petani", "/notifikasi", "/lahan", "/akun"];
 const AREA_PERAN: Record<string, Role> = { "/penanam": "INVESTOR", "/pembeli": "BUYER", "/admin": "ADMIN", "/petani": "FARMER" };
 const PERAN_SAH = new Set<string>(["INVESTOR", "BUYER", "ADMIN", "FARMER"]);
 const tertutup = (jalur: string) => AREA_TERTUTUP.some((a) => jalur === a || jalur.startsWith(`${a}/`));

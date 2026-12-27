@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { panggilApi } from "@/lib/api.server";
 import { permintaanSeasal } from "@/lib/sesi/asal";
 import { bacaJson, dariGalat, galatJson, tolakLintasSitus } from "@/lib/sesi/handler";
+import { COOKIE_SEGAR } from "@/lib/sesi/konfig";
 
 // Perantara tipis: peramban -> route handler ini -> API NANDUR dengan token dari cookie httpOnly.
 // Hanya jalur yang terdaftar yang diteruskan.
@@ -19,6 +20,13 @@ const IZIN: { method: "POST" | "PATCH"; pola: RegExp }[] = [
   { method: "POST", pola: new RegExp(`^admin/investments/${ID}/release$`) },
   { method: "POST", pola: new RegExp(`^admin/reports/${ID}/review$`) },
   { method: "PATCH", pola: /^me$/ },
+  { method: "POST", pola: /^lands$/ },
+  { method: "PATCH", pola: new RegExp(`^lands/${ID}$`) },
+  { method: "POST", pola: new RegExp(`^lands/${ID}/submit$`) },
+  { method: "POST", pola: /^me\/verification$/ },
+  { method: "POST", pola: /^demands$/ },
+  { method: "POST", pola: new RegExp(`^demands/${ID}/close$`) },
+  { method: "POST", pola: /^auth\/change-password$/ },
 ];
 
 async function teruskan(req: NextRequest, method: "POST" | "PATCH", bagian: string[]) {
@@ -28,7 +36,15 @@ async function teruskan(req: NextRequest, method: "POST" | "PATCH", bagian: stri
     return galatJson(404, "NOT_FOUND", "Tindakan ini tidak tersedia.");
   }
   try {
-    const hasil = await panggilApi<unknown>(`/${jalur}`, { method, body: await bacaJson(req) });
+    const body = await bacaJson(req);
+    if (jalur === "auth/change-password") {
+      // Refresh token sesi ini ditambahkan di server (peramban tidak pernah melihatnya), supaya sesi ini
+      // tetap masuk dan hanya sesi lain yang dicabut.
+      const rt = req.cookies.get(COOKIE_SEGAR)?.value;
+      if (rt) body.refreshToken = rt;
+      else delete body.refreshToken;
+    }
+    const hasil = await panggilApi<unknown>(`/${jalur}`, { method, body });
     if (hasil.data === undefined) return new NextResponse(null, { status: 204 });
     return NextResponse.json({ data: hasil.data, meta: hasil.meta });
   } catch (e) {

@@ -3,7 +3,7 @@ import { petaJalur } from "@/lib/jalur";
 import { tujuanSetelahMasuk } from "@/lib/redirect";
 import type { User } from "@/lib/types";
 import type { JawabanTiruan as Jawaban } from "@/tiruan/inti.mjs";
-import { bukaSesi, panggil, sesiHabis, tutupSesi } from "./backend";
+import { bukaSesi, panggil, sesiHabis, tokenSegarKini, tutupSesi, unggahBerkas, mulaiUlang } from "./backend";
 
 // Sama dengan akun demo di server (docs/KONTRAK-API.md, "Mode demo"). Data fiktif.
 const AKUN_DEMO = { email: "demo@nandor.com", password: "password123" };
@@ -63,15 +63,35 @@ export async function kirimStatis<T>(
   if (url === "/api/sesi/ganti-peran") {
     return hasil<T>(bukaSesi("/demo/switch-role", { role: body.role }, true), denganTujuan(null));
   }
+  if (url === "/api/sesi/mulai-ulang") {
+    mulaiUlang();
+    return { ok: true, data: undefined as T };
+  }
   if (url === "/api/sesi/keluar") {
     tutupSesi();
     return { ok: true, data: undefined as T };
   }
   if (url === "/api/sesi/daftar") {
-    return { ok: false, pesan: "Pendaftaran dimatikan pada demo ini. Pakai akun demo untuk mencoba.", kode: "FORBIDDEN", rincian: {} };
+    // Akun baru hanya hidup di data contoh peramban ini (layar daftar mengingatkan agar tidak memakai data asli).
+    return hasil<T>(
+      bukaSesi("/auth/register", { name: body.name, email: body.email, phone: body.phone, password: body.password, role: body.role }),
+      denganTujuan(body.next),
+    );
+  }
+  if (url === "/api/sesi/lupa-sandi") {
+    return hasil<T>(panggil("/auth/forgot-password", { method: "POST", body: { email: body.email }, denganSesi: false }));
+  }
+  if (url === "/api/sesi/atur-ulang-sandi") {
+    const r = panggil("/auth/reset-password", { method: "POST", body: { email: body.email, code: body.code, password: body.password }, denganSesi: false });
+    // Sama seperti di server: setelah kata sandi diganti, sesi di peramban ini ditutup.
+    if (r.status < 300) sesiHabis();
+    return hasil<T>(r);
   }
   if (url.startsWith("/api/bff/")) {
-    const r = panggil(`/${url.slice("/api/bff/".length)}`, { method: opsi.method ?? "POST", body: opsi.body ?? {} });
+    const jalur = url.slice("/api/bff/".length);
+    // Seperti perantara di server: refresh token sesi ini disertakan supaya sesi ini tidak ikut dicabut.
+    const isi = jalur === "auth/change-password" ? { ...body, refreshToken: tokenSegarKini() ?? undefined } : (opsi.body ?? {});
+    const r = panggil(`/${jalur}`, { method: opsi.method ?? "POST", body: isi });
     if (r.status === 401) {
       sesiHabis();
       window.location.assign(
@@ -81,4 +101,33 @@ export async function kirimStatis<T>(
     return hasil<T>(r);
   }
   return { ok: false, pesan: "Tindakan ini tidak tersedia pada demo.", kode: "NOT_FOUND", rincian: {} };
+}
+
+const MAKS_BERKAS_DEMO = 300 * 1024;
+
+/** Pengganti /api/unggah pada demo statis. Berkas disimpan di peramban ini saja. */
+export async function unggahStatis(file: File, visibility: "PUBLIC" | "PRIVATE"): Promise<HasilKirim<{ id: string; url: string }>> {
+  if (file.size > MAKS_BERKAS_DEMO) {
+    const pesan = "Pada demo, berkas paling besar 300 KB. Pilih berkas yang lebih kecil.";
+    return { ok: false, pesan, kode: "VALIDATION_ERROR", rincian: { file: pesan } };
+  }
+  let bytes: Uint8Array;
+  try {
+    bytes = new Uint8Array(await file.arrayBuffer());
+  } catch {
+    return { ok: false, pesan: "Berkas tidak terbaca. Pilih ulang berkasnya.", kode: "VALIDATION_ERROR", rincian: {} };
+  }
+  const r = unggahBerkas(bytes, file.name.slice(-80), visibility);
+  if (r.status === 401) sesiHabis();
+  return hasil<{ id: string; url: string }>(r);
+}
+
+/** Pengganti /api/debug/koneksi pada demo statis: yang dites adalah data contoh di peramban. */
+export function tesKoneksiStatis(): { ok: boolean; ms: number; keterangan: string } {
+  const mulai = performance.now();
+  const r = panggil("/stats/public", { denganSesi: false });
+  const ms = Math.round(performance.now() - mulai);
+  return r.status === 200
+    ? { ok: true, ms, keterangan: "Tidak ada server. Data contoh di peramban ini menjawab." }
+    : { ok: false, ms, keterangan: "Data contoh di peramban ini tidak terbaca. Tekan “Mulai ulang demo”." };
 }

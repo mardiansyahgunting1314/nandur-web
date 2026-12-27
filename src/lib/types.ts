@@ -31,6 +31,9 @@ export type TaskStatus = "TODO" | "DONE";
 export type Condition = "BAIK" | "CUKUP" | "BURUK";
 export type ProductType = "BUAH" | "KAYU" | "LAIN";
 export type ListingStatus = "OPEN" | "SOLD" | "CLOSED";
+export type DemandType = "ONE_TIME" | "REGULAR";
+export type DemandStatus = "OPEN" | "MATCHED" | "CLOSED";
+export type CareCategory = "PUPUK" | "SUPLEMEN" | "HERBISIDA" | "PESTISIDA" | "FUNGISIDA" | "PERAWATAN";
 export type OrderStatus = "PENDING" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
 export type LedgerType =
   | "DEPOSIT"
@@ -51,6 +54,8 @@ export interface User {
   phone: string;
   role: Role;
   verificationStatus: VerificationStatus;
+  /** Alasan admin bila verifikasi ditolak. */
+  rejectionReason?: string | null;
   createdAt: string;
   /** Hanya ada pada akun contoh saat mode demo API menyala. */
   demo?: boolean;
@@ -249,6 +254,81 @@ export interface Listing {
   status: ListingStatus;
   photoUrl: string | null;
   createdAt: string;
+}
+
+export interface Demand {
+  id: string;
+  buyer: { id: string; name: string };
+  type: DemandType;
+  commodity: string;
+  productType: ProductType;
+  volume: number;
+  unit: string;
+  intensity: string | null;
+  targetPrice: number;
+  specification: string;
+  status: DemandStatus;
+  createdAt: string;
+}
+
+/** Isi POST /demands. */
+export interface IsiPermintaan {
+  type: DemandType;
+  commodity: string;
+  productType: ProductType;
+  volume: number;
+  unit: string;
+  intensity?: string;
+  targetPrice: number;
+  specification?: string;
+}
+
+export interface CareItem {
+  id: string;
+  category: CareCategory;
+  name: string;
+  purpose: string;
+  benefit: string;
+  dosage: string;
+  method: string;
+  timing: string;
+  priceNote: string;
+  speciesSlugs: string[];
+}
+
+/** Isi POST /lands (semua wajib kecuali yang bertanda ?) dan PATCH /lands/:id (semua boleh kosong). */
+export interface IsiLahan {
+  name: string;
+  province: string;
+  regency: string;
+  district: string;
+  address: string;
+  areaHa: number;
+  elevationM: number;
+  soilType: string;
+  soilPh?: number | null;
+  lat: number;
+  lng: number;
+  access?: string;
+  infrastructure?: string[];
+  existingTrees?: string;
+  photoIds?: string[];
+  documents?: { type: LandDocumentType; uploadId: string }[];
+}
+
+/** Isi POST /me/verification. */
+export interface IsiVerifikasi {
+  idNumber: string;
+  bankName: string;
+  bankAccount: string;
+  bankHolder: string;
+  ktpUploadId: string;
+}
+
+/** Jawaban POST /auth/forgot-password. demoCode hanya ada pada mode demo. */
+export interface HasilLupaSandi {
+  sent: true;
+  demoCode?: string;
 }
 
 export interface Order {

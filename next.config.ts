@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import paket from "./package.json";
 
 // Dua target build dari kode yang sama:
 //  - bawaan: aplikasi server (cookie sesi httpOnly, penjaga peran, perantara API), keluaran standalone.
@@ -19,6 +20,7 @@ const turbopack: NextConfig["turbopack"] = {
 const server: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_NANDUR_VERSI: paket.version },
   // Backend contoh milik demo statis tidak dibawa ke build server.
   turbopack: { ...turbopack, resolveAlias: { "@/statis/kirim": "./src/statis/kirim.kosong.ts" } },
   async headers() {
@@ -45,6 +47,7 @@ const demoStatis: NextConfig = {
   turbopack,
   env: {
     NEXT_PUBLIC_NANDUR_STATIS: "1",
+    NEXT_PUBLIC_NANDUR_VERSI: paket.version,
     NEXT_PUBLIC_BASE_PATH: awalan,
   },
 };

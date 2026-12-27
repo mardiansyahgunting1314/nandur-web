@@ -144,6 +144,20 @@ export function panggil(jalur: string, p: Permintaan = {}): Jawaban {
   return r;
 }
 
+/** Unggah berkas ke penyimpanan demo di peramban. Bila penyimpanan penuh, unggahan dibatalkan lewat jawaban gagal. */
+export function unggahBerkas(bytes: Uint8Array, nama: string, visibility: string): Jawaban {
+  const b = inti();
+  const r = b.tangani({ method: "POST", jalur: "/uploads", token: sesiKini?.akses ?? null, berkas: { bytes, nama, visibility } });
+  if (r.status < 300) {
+    simpan();
+    if (!bisaSimpan && gudang() !== null) {
+      // Kuota penyimpanan peramban habis: jangan biarkan berkas hanya ada di memori lalu hilang diam-diam.
+      return { status: 400, body: { error: { code: "VALIDATION_ERROR", message: "Penyimpanan demo di peramban ini penuh. Tekan “Mulai ulang demo”, lalu coba lagi.", details: { file: "Penyimpanan demo penuh." } } } };
+    }
+  }
+  return r;
+}
+
 type HasilAuth = { accessToken: string; refreshToken: string; user: User };
 
 /** Masuk atau ganti peran: jawaban berisi token baru yang disimpan sebagai sesi demo. */
@@ -155,6 +169,12 @@ export function bukaSesi(jalur: string, body: unknown, denganSesi = false): Jawa
     kabari(PERISTIWA_SESI);
   }
   return r;
+}
+
+/** Refresh token sesi demo ini, untuk ganti kata sandi tanpa ikut keluar. */
+export function tokenSegarKini(): string | null {
+  inti();
+  return sesiKini?.segar ?? null;
 }
 
 export function tutupSesi() {

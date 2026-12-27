@@ -1,6 +1,6 @@
 /** Tipe tulisan tangan untuk inti.mjs (backend tiruan yang jalan di Node dan peramban). */
 
-export declare const VERSI_KEADAAN: 1;
+export declare const VERSI_KEADAAN: 2;
 
 export interface OpsiBackend {
   /** Awalan alamat berkas; url berkas = `${dasarBerkas}/uploads/${id}`. Bawaan "/v1". */
@@ -11,6 +11,8 @@ export interface OpsiBackend {
   modeDemo?: boolean;
   /** Hanya "simulated" yang mengizinkan pay-simulated. Bawaan "simulated". */
   modeBayar?: string;
+  /** Jam (ms) untuk masa berlaku kode atur ulang kata sandi. Bawaan Date.now. Untuk tes. */
+  sekarang?: () => number;
   /** Hasil ekspor() sebelumnya. Kosong, rusak, atau beda versi: data contoh baru (tidak melempar). */
   keadaan?: KeadaanTiruan | Record<string, unknown> | null;
 }

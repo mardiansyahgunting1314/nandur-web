@@ -13,7 +13,8 @@
  *   Jenis pohon (002): 1 sengon, 2 jati, 3 mahoni, 4 durian, 5 alpukat, 6 kopi-arabika
  *   Panduan (003): 1..8
  *   Lahan (004): 1 Cianjur VERIFIED, 2 Wonosobo VERIFIED, 3 Lampung Timur VERIFIED,
- *                4 Malang SUBMITTED (petani2, ada dokumen), 5 Lebak DRAFT OWN_SERVICE (penanam)
+ *                4 Malang SUBMITTED (petani2, ada dokumen), 5 Lebak DRAFT OWN_SERVICE (penanam),
+ *                6 Cibeber REJECTED (petani, ada alasan penolakan)
  *   Paket (005): 1 OPEN sengon/Jabar, 2 OPEN alpukat/Jateng, 3 OPEN jati/Lampung,
  *                4 DRAFT mahoni, 5 FULL durian, 6 CLOSED sengon (sudah panen)
  *   Investasi (006): 1 GROWING (paket 1, 5 pohon), 2 FUNDED (paket 2, 10 pohon),
@@ -29,9 +30,14 @@
  */
 
 /** Versi bentuk data ekspor(). Naikkan bila bentuknya berubah; keadaan versi lain diabaikan. */
-export const VERSI_KEADAAN = 1;
+export const VERSI_KEADAAN = 2;
 
 const REFRESH_TTL = 30 * 864e5;
+const KODE_TTL = 15 * 60 * 1000;
+const KODE_MAKS_COBA = 5;
+const BATAS_JENDELA = 15 * 60 * 1000;
+const BATAS_MINTA_KODE = 5;
+const BATAS_COBA_ATUR = 15;
 const PASSWORD = 'password123';
 
 // ---------- bantuan yang jalan di Node dan peramban ----------
@@ -80,6 +86,11 @@ const E = {
   forbidden: (msg = 'Anda tidak punya izin untuk tindakan ini.') => new ApiError(403, 'FORBIDDEN', msg),
   notFound: (what = 'Data') => new ApiError(404, 'NOT_FOUND', `${what} tidak ditemukan.`),
   conflict: (msg) => new ApiError(409, 'CONFLICT', msg),
+  akunDemo: () => new ApiError(409, 'DEMO_ACCOUNT', 'Kata sandi akun demo bersama tidak bisa diubah. Daftar akun sendiri untuk mencoba fitur ini.'),
+  kodeSalah: () => new ApiError(400, 'INVALID_CODE', 'Kode salah atau sudah tidak berlaku. Minta kode baru lalu coba lagi.'),
+  sandiSalah: () => new ApiError(400, 'WRONG_PASSWORD', 'Kata sandi saat ini salah. Periksa lagi lalu coba ulang.'),
+  terlaluSering: () => new ApiError(429, 'RATE_LIMITED', 'Terlalu banyak percobaan untuk email ini. Tunggu 15 menit, lalu coba lagi.'),
+  emailMati: () => new ApiError(503, 'EMAIL_NOT_CONFIGURED', 'Pengiriman email belum disiapkan, jadi kode tidak bisa dikirim. Hubungi pengelola NANDUR.'),
   state: (msg) => new ApiError(409, 'INVALID_STATE', msg),
 };
 
@@ -88,11 +99,21 @@ const E = {
  * opsi: dasarBerkas ("/v1"), ttlAksesDetik (900), modeDemo (true), modeBayar ("simulated"),
  *       keadaan (hasil ekspor() sebelumnya; bila kosong, rusak, atau beda versi: data contoh baru).
  */
+// Kata sandi tidak pernah disimpan apa adanya, supaya tidak ikut tertulis ke localStorage pada demo statis.
+// Ini hash sederhana untuk data contoh (dua putaran FNV-1a), bukan pengaman untuk akun sungguhan.
+function hashSandi(sandi) {
+  let a = 0x811c9dc5; let b = 0x1b873593;
+  for (const ch of `nandur:${sandi}`) { const k = ch.codePointAt(0); a = Math.imul(a ^ k, 0x01000193) >>> 0; b = Math.imul((b ^ k) + a, 0x85ebca6b) >>> 0; }
+  return `h1$${a.toString(16).padStart(8, '0')}${b.toString(16).padStart(8, '0')}`;
+}
+
 export function buatBackend(opsi = {}) {
   const dasarBerkas = typeof opsi.dasarBerkas === 'string' ? opsi.dasarBerkas.replace(/\/+$/, '') : '/v1';
   const ttlAkses = (Number.isFinite(Number(opsi.ttlAksesDetik)) && opsi.ttlAksesDetik != null ? Number(opsi.ttlAksesDetik) : 900) * 1000;
   const modeDemo = opsi.modeDemo !== false;
   const modeBayar = typeof opsi.modeBayar === 'string' ? opsi.modeBayar : 'simulated';
+  // Jam untuk masa berlaku kode atur ulang kata sandi; bisa diganti di tes.
+  const kini = typeof opsi.sekarang === 'function' ? opsi.sekarang : () => Date.now();
 
   // ---------- state ----------
   let db, auth, stats, counters;
@@ -176,7 +197,7 @@ export function buatBackend(opsi = {}) {
   }
 
   // ---------- tampilan objek ----------
-  const vUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, verificationStatus: u.verificationStatus, createdAt: u.createdAt, ...(u.demo ? { demo: true } : {}) });
+  const vUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, verificationStatus: u.verificationStatus, rejectionReason: u.rejectionReason ?? null, createdAt: u.createdAt, ...(u.demo ? { demo: true } : {}) });
   const ref = (id) => { const u = db.users.find((x) => x.id === id); return { id, name: u?.name ?? '' }; };
   function vLand(l, withDocs) { const { documents, ...rest } = l; const o = { ...rest, ownerName: ref(l.ownerId).name }; if (withDocs) o.documents = documents; return o; }
   function vPackage(p) {
@@ -195,10 +216,10 @@ export function buatBackend(opsi = {}) {
   // ---------- data contoh ----------
   function seed() {
     db = { users: [], species: [], careItems: [], lands: [], packages: [], investments: [], trees: [], reports: [], tasks: [], harvests: [], listings: [], demands: [], orders: [], ledger: [], notifications: [], uploads: [] };
-    auth = { access: new Map(), refresh: new Map(), families: new Map() };
+    auth = { access: new Map(), refresh: new Map(), families: new Map(), kode: new Map(), batas: new Map() };
     stats = { refreshCalls: 0, reuseDetected: 0 };
     counters = {};
-    const user = (name, email, phone, role, verificationStatus, demo) => { const u = { id: nid('user'), name, email, phone, role, verificationStatus, createdAt: days(-200), password: PASSWORD, verification: null, rejectionReason: null, demo }; db.users.push(u); return u; };
+    const user = (name, email, phone, role, verificationStatus, demo) => { const u = { id: nid('user'), name, email, phone, role, verificationStatus, createdAt: days(-200), password: hashSandi(PASSWORD), verification: null, rejectionReason: null, demo }; db.users.push(u); return u; };
     const admin = user('Admin Nandur', 'admin@nandur.test', '081200000001', 'ADMIN', 'VERIFIED', true);
     const penanam = user('Penanam Contoh', 'demo@nandor.com', '081200000002', 'INVESTOR', 'VERIFIED', true);
     const petani = user('Petani Contoh', 'petani@nandur.test', '081200000003', 'FARMER', 'VERIFIED', true);
@@ -239,6 +260,8 @@ export function buatBackend(opsi = {}) {
     const l3 = land(petani, 'Kebun Way Jepara', 'PARTNER', 'VERIFIED', 'Lampung', 'Kabupaten Lampung Timur', 'Way Jepara', 'Desa Contoh', 5, 80, 'Lempung berkapur', 6.8, -5.2051, 105.7203, 'Jalan kabupaten, bisa dilalui truk', ['Listrik', 'Gudang'], 'Singkong sisa musim lalu');
     land(petani2, 'Lahan Poncokusumo', 'PARTNER', 'SUBMITTED', 'Jawa Timur', 'Kabupaten Malang', 'Poncokusumo', 'Desa Contoh, blok utara', 1.8, 900, 'Tanah vulkanik', 6.1, -8.0412, 112.8015, 'Jalan desa beraspal', ['Sumber air'], 'Tidak ada', [up.fotoLahan], [{ type: 'SERTIFIKAT', uploadId: up.sert }, { type: 'SURAT_PENGANTAR', uploadId: up.surat }]);
     land(penanam, 'Tanah keluarga di Lebak', 'OWN_SERVICE', 'DRAFT', 'Banten', 'Kabupaten Lebak', 'Cibadak', 'Kampung Contoh', 0.8, 220, 'Lempung', null, -6.3702, 106.2501, 'Jalan kampung', [], 'Belum ditanami');
+    const lTolak = land(petani, 'Kebun Cibeber', 'PARTNER', 'REJECTED', 'Jawa Barat', 'Kabupaten Cianjur', 'Cibeber', 'Blok Tengah, Desa Contoh', 1.2, 480, 'Lempung', 6.0, -6.9312, 107.1204, 'Jalan desa', ['Sumber air'], 'Tidak ada');
+    lTolak.rejectionReason = 'Surat pengantar desa belum dilampirkan dan titik lokasi berada di luar batas desa. Lampirkan suratnya dan periksa lagi titik lokasinya.';
 
     const pkg = (title, status, s, l, pricePerTree, totalSlots, availableSlots, minTrees, durationMonths, shares, projLow, projHigh, description) => {
       const p = { id: nid('pkg'), title, status, speciesId: s.id, landId: l.id, farmerId: l.ownerId, pricePerTree, totalSlots, availableSlots, minTrees, durationMonths, spacingOptions: s.spacingOptions, shareInvestorPct: shares[0], shareFarmerPct: shares[1], sharePlatformPct: shares[2], projectionLowPerTree: projLow, projectionHighPerTree: projHigh, description, reservedForUserId: null };
@@ -402,14 +425,14 @@ export function buatBackend(opsi = {}) {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) throw E.validation({ email: 'Alamat email tidak sah.' });
     const email = b.email.trim().toLowerCase();
     if (db.users.some((u) => u.email === email)) throw E.conflict('Email ini sudah terdaftar. Silakan masuk atau pakai email lain.');
-    const u = { id: nid('user'), name: b.name.trim(), email, phone: b.phone, role: b.role, verificationStatus: 'UNSUBMITTED', createdAt: now(), password: b.password, verification: null, rejectionReason: null, demo: false };
+    const u = { id: nid('user'), name: b.name.trim(), email, phone: b.phone, role: b.role, verificationStatus: 'UNSUBMITTED', createdAt: now(), password: hashSandi(b.password), verification: null, rejectionReason: null, demo: false };
     db.users.push(u);
     return out(201, { user: vUser(u), ...issue(u.id) });
   });
   R('POST', '/auth/login', null, (c) => {
     const b = check(c.body).str('email').str('password').done();
     const u = db.users.find((x) => x.email === b.email.trim().toLowerCase());
-    if (!u || u.password !== b.password) throw E.unauth('Email atau kata sandi salah. Periksa lagi lalu coba masuk.');
+    if (!u || u.password !== hashSandi(b.password)) throw E.unauth('Email atau kata sandi salah. Periksa lagi lalu coba masuk.');
     return { user: vUser(u), ...issue(u.id) };
   });
   R('POST', '/auth/refresh', null, (c) => {
@@ -423,6 +446,56 @@ export function buatBackend(opsi = {}) {
   });
   R('POST', '/auth/logout', null, (c) => {
     const t = auth.refresh.get(c.body?.refreshToken); if (t) auth.families.get(t.family).revoked = true;
+    return out(204);
+  });
+  // Lupa kata sandi. Kode 6 angka, 15 menit, 5 percobaan, sekali pakai, disimpan sebagai hash.
+  const hashKode = (userId, kode) => { let h = 0x811c9dc5; for (const ch of `${userId}:${kode}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+  const emailSah = (e) => typeof e === 'string' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.trim());
+  // Batas per email per 15 menit (429), berlaku juga untuk email yang tidak terdaftar.
+  function batasi(jenis, email, maks) {
+    const kunci = `${jenis}:${String(email).trim().toLowerCase()}`; const t = kini();
+    let b = auth.batas.get(kunci);
+    if (!b || t - b.mulai >= BATAS_JENDELA) { b = { n: 0, mulai: t }; auth.batas.set(kunci, b); }
+    if (b.n >= maks) throw E.terlaluSering();
+    b.n++;
+  }
+  function cabutSemua(userId, kecuali = null) { for (const [id, f] of auth.families) if (f.userId === userId && id !== kecuali) f.revoked = true; }
+  R('POST', '/auth/forgot-password', null, (c) => {
+    const b = check(c.body).str('email').done();
+    if (!emailSah(b.email)) throw E.validation({ email: 'Alamat email tidak sah.' });
+    if (!modeDemo) throw E.emailMati();
+    const u = db.users.find((x) => x.email === b.email.trim().toLowerCase());
+    if (u?.demo) throw E.akunDemo();
+    batasi('lupa', b.email, BATAS_MINTA_KODE);
+    if (!u) return out(202, { sent: true });
+    const demoCode = String(globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+    auth.kode.set(u.id, { hash: hashKode(u.id, demoCode), exp: kini() + KODE_TTL, coba: 0 });
+    return out(202, { sent: true, demoCode });
+  });
+  R('POST', '/auth/reset-password', null, (c) => {
+    const b = check(c.body).str('email').str('code').str('password', { min: 8 }).done();
+    const u = db.users.find((x) => x.email === b.email.trim().toLowerCase());
+    if (u?.demo) throw E.akunDemo();
+    batasi('atur', b.email, BATAS_COBA_ATUR);
+    const k = u ? auth.kode.get(u.id) : null;
+    if (!k) throw E.kodeSalah();
+    if (k.exp < kini() || k.coba >= KODE_MAKS_COBA) { auth.kode.delete(u.id); throw E.kodeSalah(); }
+    if (k.hash !== hashKode(u.id, b.code.trim())) { k.coba++; throw E.kodeSalah(); }
+    auth.kode.delete(u.id);
+    u.password = hashSandi(b.password);
+    cabutSemua(u.id);
+    return out(204);
+  });
+  R('POST', '/auth/change-password', ANY, (c) => {
+    if (c.user.demo) throw E.akunDemo();
+    const b = check(c.body).str('currentPassword').str('newPassword', { min: 8 }).str('refreshToken', { optional: true }).done();
+    if (c.user.password !== hashSandi(b.currentPassword)) throw E.sandiSalah();
+    c.user.password = hashSandi(b.newPassword);
+    // Dengan refreshToken milik sendiri, sesi itu tetap hidup; tanpa itu semua sesi dicabut.
+    const rt = b.refreshToken ? auth.refresh.get(b.refreshToken) : null;
+    const tetap = rt && auth.families.get(rt.family)?.userId === c.user.id ? rt.family : null;
+    cabutSemua(c.user.id, tetap);
+    auth.kode.delete(c.user.id);
     return out(204);
   });
   // Mode demo: 404 bila mati (dicek sebelum token), 403 bila bukan akun demo.
@@ -446,7 +519,8 @@ export function buatBackend(opsi = {}) {
     if (c.user.verificationStatus === 'VERIFIED') throw E.state('Akun Anda sudah terverifikasi.');
     const up = db.uploads.find((x) => x.id === b.ktpUploadId); if (!up || up.ownerId !== c.user.id) throw E.validation({ ktpUploadId: 'Foto KTP tidak ditemukan. Unggah ulang.' });
     c.user.verification = { idNumber: b.idNumber, bankName: b.bankName, bankAccount: b.bankAccount, bankHolder: b.bankHolder, ktpUploadId: b.ktpUploadId };
-    c.user.verificationStatus = 'PENDING';
+    c.user.verificationStatus = 'PENDING'; c.user.rejectionReason = null;
+    for (const a of db.users.filter((u) => u.role === 'ADMIN')) notify(a.id, 'Petani baru menunggu verifikasi', `${c.user.name} mengirim data verifikasi.`, '/admin/petani');
     return vUser(c.user);
   });
 
@@ -716,7 +790,7 @@ export function buatBackend(opsi = {}) {
     const u = find(db.users, c.params.id, 'Pengguna'); const b = decision(c.body);
     if (u.verificationStatus !== 'PENDING') throw E.state('Pengguna ini tidak sedang menunggu verifikasi.');
     u.verificationStatus = b.approve ? 'VERIFIED' : 'REJECTED'; u.rejectionReason = b.approve ? null : b.reason;
-    notify(u.id, b.approve ? 'Akun terverifikasi' : 'Verifikasi ditolak', b.approve ? 'Data Anda sudah diperiksa dan disetujui.' : `Alasan: ${b.reason}. Perbaiki data lalu kirim ulang.`, null);
+    notify(u.id, b.approve ? 'Akun terverifikasi' : 'Verifikasi ditolak', b.approve ? 'Data Anda sudah diperiksa dan disetujui.' : `Alasan: ${b.reason}. Perbaiki data lalu kirim ulang.`, '/petani/verifikasi');
     return vUser(u);
   });
   R('GET', '/admin/lands', ADMIN, (c) => page(newest(db.lands.filter((l) => !c.query.status || l.status === c.query.status)), c.query, (l) => vLand(l, true)));
@@ -724,7 +798,7 @@ export function buatBackend(opsi = {}) {
     const l = find(db.lands, c.params.id, 'Lahan'); const b = decision(c.body);
     if (l.status !== 'SUBMITTED') throw E.state('Lahan ini tidak sedang menunggu tinjauan.');
     l.status = b.approve ? 'VERIFIED' : 'REJECTED'; l.rejectionReason = b.approve ? null : b.reason;
-    notify(l.ownerId, b.approve ? 'Lahan disetujui' : 'Lahan ditolak', b.approve ? `${l.name} sudah diverifikasi.` : `${l.name} ditolak. Alasan: ${b.reason}`, l.purpose === 'OWN_SERVICE' ? `/penanam/lahan/${l.id}` : null);
+    notify(l.ownerId, b.approve ? 'Lahan disetujui' : 'Lahan ditolak', b.approve ? `${l.name} sudah diverifikasi.` : `${l.name} ditolak. Alasan: ${b.reason}`, '/lahan');
     return vLand(l, true);
   });
   const PKG_FIELDS = ['title', 'speciesId', 'landId', 'farmerId', 'pricePerTree', 'totalSlots', 'minTrees', 'durationMonths', 'spacingOptions', 'shareInvestorPct', 'shareFarmerPct', 'sharePlatformPct', 'projectionLowPerTree', 'projectionHighPerTree', 'description', 'reservedForUserId'];
@@ -911,7 +985,7 @@ export function buatBackend(opsi = {}) {
     return JSON.parse(JSON.stringify({
       versi: VERSI_KEADAAN,
       db: { ...db, uploads: db.uploads.map((u) => ({ ...u, data: keB64(u.data) })) },
-      auth: { access: [...auth.access], refresh: [...auth.refresh], families: [...auth.families] },
+      auth: { access: [...auth.access], refresh: [...auth.refresh], families: [...auth.families], kode: [...auth.kode], batas: [...auth.batas] },
       stats, counters,
     }));
   }
@@ -927,7 +1001,8 @@ export function buatBackend(opsi = {}) {
       const d = {}; for (const t of TABEL) d[t] = s.db[t];
       d.uploads = d.uploads.map((u) => ({ ...u, data: dariB64(u.data) }));
       db = d;
-      auth = { access: new Map(s.auth.access), refresh: new Map(s.auth.refresh), families: new Map(s.auth.families) };
+      const kode = Array.isArray(s.auth.kode) ? s.auth.kode.filter((e) => Array.isArray(e) && typeof e[0] === 'string' && objek(e[1])) : [];
+      auth = { access: new Map(s.auth.access), refresh: new Map(s.auth.refresh), families: new Map(s.auth.families), kode: new Map(kode), batas: new Map(Array.isArray(s.auth.batas) ? s.auth.batas.filter((e) => Array.isArray(e) && typeof e[0] === 'string' && objek(e[1])) : []) };
       stats = { refreshCalls: Number(s.stats.refreshCalls) || 0, reuseDetected: Number(s.stats.reuseDetected) || 0 };
       counters = s.counters;
       return true;

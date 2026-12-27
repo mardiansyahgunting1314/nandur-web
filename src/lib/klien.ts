@@ -3,6 +3,7 @@
 // sehingga token tetap berada di cookie httpOnly.
 
 import { useRouter } from "next/navigation";
+import { catat } from "./catatan";
 import { petaJalur, rapikan } from "./jalur";
 import { STATIS } from "./target";
 
@@ -32,6 +33,27 @@ function bacaRincian(details: unknown): Record<string, string> {
 }
 
 export async function kirimKe<T>(
+  url: string,
+  opsi: { method?: "POST" | "PATCH"; body?: unknown } = {},
+): Promise<HasilKirim<T>> {
+  const mulai = Date.now();
+  const hasil = await kirimMentah<T>(url, opsi);
+  // Untuk halaman Debug: hanya cara, alamat, hasil, dan lama. Isi permintaan tidak pernah dicatat.
+  catat({
+    jenis: url.startsWith("/api/sesi/") ? "sesi" : "kirim",
+    teks: `${opsi.method ?? "POST"} ${url.replace(/^\/api\/bff\//, "/")}${hasil.ok ? "" : ` (${hasil.kode})`}`,
+    status: hasil.ok ? 200 : (STATUS_KODE[hasil.kode] ?? 0),
+    ms: Date.now() - mulai,
+  });
+  return hasil;
+}
+
+const STATUS_KODE: Record<string, number> = {
+  VALIDATION_ERROR: 400, INVALID_CODE: 400, WRONG_PASSWORD: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, NOT_FOUND: 404,
+  CONFLICT: 409, INVALID_STATE: 409, DEMO_ACCOUNT: 409, RATE_LIMITED: 429, EMAIL_NOT_CONFIGURED: 503, JARINGAN: 503,
+};
+
+async function kirimMentah<T>(
   url: string,
   opsi: { method?: "POST" | "PATCH"; body?: unknown } = {},
 ): Promise<HasilKirim<T>> {
@@ -67,6 +89,98 @@ export async function kirimKe<T>(
     kode: badan?.error?.code ?? "TIDAK_DIKENAL",
     rincian: bacaRincian(badan?.error?.details),
   };
+}
+
+async function bacaJawaban<T>(res: Response): Promise<HasilKirim<T>> {
+  const badan = (await res.json().catch(() => null)) as {
+    data?: T;
+    error?: { code?: string; message?: string; details?: unknown };
+  } | null;
+  if (res.ok) return { ok: true, data: badan?.data as T };
+  return {
+    ok: false,
+    pesan: badan?.error?.message ?? "Terjadi gangguan. Coba lagi sebentar lagi.",
+    kode: badan?.error?.code ?? "TIDAK_DIKENAL",
+    rincian: bacaRincian(badan?.error?.details),
+  };
+}
+
+const MAKS_UNGGAH = 8 * 1024 * 1024;
+const JENIS_UNGGAH = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
+
+/**
+ * Unggah satu berkas (JPG, PNG, WEBP, atau PDF, paling besar 8 MB). PRIVATE untuk KTP dan dokumen lahan,
+ * PUBLIC untuk foto lahan. Pada demo statis berkas hanya disimpan di peramban ini (paling besar 300 KB).
+ */
+export async function unggah(file: File, visibility: "PUBLIC" | "PRIVATE"): Promise<HasilKirim<{ id: string; url: string }>> {
+  const mulai = Date.now();
+  const tolak = (pesan: string): HasilKirim<{ id: string; url: string }> => ({ ok: false, pesan, kode: "VALIDATION_ERROR", rincian: { file: pesan } });
+  let hasil: HasilKirim<{ id: string; url: string }>;
+  if (!file || file.size === 0) hasil = tolak("Pilih berkas lebih dulu.");
+  else if (file.size > MAKS_UNGGAH) hasil = tolak("Ukuran berkas paling besar 8 MB. Kecilkan dulu, lalu pilih lagi.");
+  else if (file.type && !JENIS_UNGGAH.has(file.type)) hasil = tolak("Jenis berkas tidak didukung. Pakai JPG, PNG, WEBP, atau PDF.");
+  else if (STATIS) {
+    const { unggahStatis } = await import("@/statis/kirim");
+    hasil = await unggahStatis(file, visibility);
+  } else {
+    const form = new FormData();
+    form.set("visibility", visibility);
+    form.set("file", file);
+    try {
+      const res = await fetch("/api/unggah", {
+        method: "POST",
+        headers: { accept: "application/json", "x-nandur-csrf": "1" },
+        body: form,
+        credentials: "same-origin",
+      });
+      hasil = await bacaJawaban(res);
+      if (res.status === 401) {
+        const next = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.assign(`/sesi/perbarui?next=${next}`);
+      }
+    } catch {
+      hasil = { ok: false, pesan: PESAN_PUTUS, kode: "JARINGAN", rincian: {} };
+    }
+  }
+  catat({ jenis: "kirim", teks: `POST /uploads${hasil.ok ? "" : ` (${hasil.kode})`}`, status: hasil.ok ? 201 : (STATUS_KODE[hasil.kode] ?? 0), ms: Date.now() - mulai });
+  return hasil;
+}
+
+/** Halaman Debug: tes koneksi ke sumber data, dengan waktu jawab. */
+export async function tesKoneksi(): Promise<{ ok: boolean; ms: number; keterangan: string }> {
+  let hasil: { ok: boolean; ms: number; keterangan: string };
+  if (STATIS) {
+    const { tesKoneksiStatis } = await import("@/statis/kirim");
+    hasil = tesKoneksiStatis();
+  } else {
+    const mulai = Date.now();
+    try {
+      const res = await fetch("/api/debug/koneksi", { headers: { accept: "application/json" }, cache: "no-store", credentials: "same-origin" });
+      const b = (await res.json().catch(() => null)) as { data?: { ok?: boolean; ms?: number; status?: number } } | null;
+      const d = b?.data;
+      if (!res.ok || !d) hasil = { ok: false, ms: Date.now() - mulai, keterangan: "Tes koneksi tidak tersedia di luar mode demo." };
+      else if (d.ok) hasil = { ok: true, ms: d.ms ?? 0, keterangan: "Server NANDUR menjawab." };
+      else hasil = { ok: false, ms: d.ms ?? 0, keterangan: d.status ? `Server NANDUR menjawab dengan galat ${d.status}.` : "Server NANDUR tidak bisa dihubungi dari web ini." };
+    } catch {
+      hasil = { ok: false, ms: Date.now() - mulai, keterangan: PESAN_PUTUS };
+    }
+  }
+  catat({ jenis: "muat", teks: "Tes koneksi", status: hasil.ok ? 200 : 0, ms: hasil.ms });
+  return hasil;
+}
+
+/** Halaman Debug: versi, target build, dan alamat server. Tidak memuat rahasia. */
+export async function infoDebug(): Promise<{ versi: string; target: "server" | "statis"; alamatServer: string; demo: boolean }> {
+  const versi = process.env.NEXT_PUBLIC_NANDUR_VERSI ?? "";
+  if (STATIS) return { versi, target: "statis", alamatServer: "Tidak ada server: data contoh di peramban ini", demo: true };
+  try {
+    const res = await fetch("/api/debug/info", { headers: { accept: "application/json" }, cache: "no-store", credentials: "same-origin" });
+    const b = (await res.json().catch(() => null)) as { data?: { versi?: string; alamatServer?: string } } | null;
+    if (res.ok && b?.data) return { versi: b.data.versi || versi, target: "server", alamatServer: b.data.alamatServer ?? "", demo: true };
+  } catch {
+    // jatuh ke jawaban di bawah
+  }
+  return { versi, target: "server", alamatServer: "", demo: false };
 }
 
 /** Kirim ke API NANDUR lewat perantara server. `jalur` tanpa garis miring awal, mis. `investments/quote`. */
