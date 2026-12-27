@@ -1,20 +1,32 @@
 "use client";
-import Link from "@/components/Taut";
 import { useState } from "react";
 import { kirimKe, usePindahSesi } from "@/lib/klien";
+import { STATIS } from "@/lib/target";
+import { IsianSandi } from "./IsianSandi";
 import { Pesan } from "./Keadaan";
+import { SyaratSandi, sandiLayak } from "./SyaratSandi";
 
 const PERAN = [
-  { value: "INVESTOR", nama: "Penanam", isi: "Saya ingin menanam pohon dan memantaunya." },
-  { value: "FARMER", nama: "Petani", isi: "Saya punya lahan dan siap merawat pohon." },
-  { value: "BUYER", nama: "Pembeli", isi: "Saya ingin membeli hasil panen." },
-];
+  { value: "INVESTOR", nama: "Menanam", isi: "Danai pohon di lahan petani dan pantau tumbuhnya.", sebagai: "Penanam" },
+  { value: "FARMER", nama: "Mengelola kebun", isi: "Kerjakan tugas di kebun dan kirim laporan.", sebagai: "Petani" },
+  { value: "BUYER", nama: "Membeli hasil panen", isi: "Beli buah atau kayu langsung dari petani.", sebagai: "Pembeli" },
+] as const;
 
-export function FormDaftar({ next, peranAwal }: { next?: string; peranAwal: string }) {
+/** Daftar dalam dua langkah. Kembali ke langkah 1 tidak menghapus isian langkah 2. */
+export function FormDaftar({ next, peranAwal, onLangkah }: { next?: string; peranAwal: string; onLangkah?: (n: 1 | 2) => void }) {
+  const [langkah, setLangkahRaw] = useState<1 | 2>(1);
+  const [peran, setPeran] = useState(peranAwal);
+  const [isi, setIsi] = useState({ name: "", email: "", phone: "" });
+  const [sandi, setSandi] = useState("");
   const [sibuk, setSibuk] = useState(false);
-  const pindah = usePindahSesi();
   const [galat, setGalat] = useState<string | null>(null);
   const [rincian, setRincian] = useState<Record<string, string>>({});
+  const pindah = usePindahSesi();
+  const setLangkah = (n: 1 | 2) => {
+    setLangkahRaw(n);
+    onLangkah?.(n);
+  };
+  const terpilih = PERAN.find((p) => p.value === peran) ?? PERAN[0];
 
   const salah = (k: string) =>
     rincian[k] ? (
@@ -22,20 +34,63 @@ export function FormDaftar({ next, peranAwal }: { next?: string; peranAwal: stri
         {rincian[k]}
       </p>
     ) : null;
-  const atribut = (k: string) => ({ "aria-invalid": rincian[k] ? true : undefined, "aria-describedby": rincian[k] ? `g-${k}` : `p-${k}` });
+  const atribut = (k: keyof typeof isi) => ({
+    id: k,
+    name: k,
+    className: "isian",
+    required: true,
+    value: isi[k],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setIsi((v) => ({ ...v, [k]: e.target.value })),
+    "aria-invalid": rincian[k] ? true : undefined,
+    "aria-describedby": rincian[k] ? `g-${k}` : undefined,
+  });
+
+  if (langkah === 1) {
+    return (
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setLangkah(2);
+        }}
+      >
+        <p role="status" className="text-xs font-semibold text-lumut">Langkah 1 dari 2</p>
+        <fieldset>
+          <legend className="font-display text-xl font-semibold text-daun-900">Anda ingin apa?</legend>
+          <div className="mt-3 grid gap-3">
+            {PERAN.map((p) => (
+              <label
+                key={p.value}
+                className="flex min-h-[64px] cursor-pointer items-center gap-3 rounded-[18px] border-[1.5px] border-lumut bg-putih/95 px-4 py-3 has-[:checked]:border-daun-700 has-[:checked]:bg-daun-100 has-[:checked]:ring-2 has-[:checked]:ring-daun-700 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-kunyit-500"
+              >
+                <input type="radio" name="role" value={p.value} checked={peran === p.value} onChange={() => setPeran(p.value)} className="h-5 w-5 shrink-0 accent-daun-700" />
+                <span>
+                  <span className="block font-semibold text-tinta">{p.nama}</span>
+                  <span className="block text-sm text-lumut">{p.isi}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <button type="submit" className="tombol tombol-utama min-h-[52px] w-full">Lanjut</button>
+      </form>
+    );
+  }
 
   return (
     <form
-      className="space-y-5"
-      noValidate={false}
+      className="space-y-4"
       onSubmit={async (e) => {
         e.preventDefault();
-        const f = new FormData(e.currentTarget);
+        if (!sandiLayak(sandi)) {
+          setRincian({ password: "Kata sandi belum memenuhi semua syarat di bawah." });
+          return;
+        }
         setSibuk(true);
         setGalat(null);
         setRincian({});
         const r = await kirimKe<{ tujuan: string }>("/api/sesi/daftar", {
-          body: { name: f.get("name"), email: f.get("email"), phone: f.get("phone"), password: f.get("password"), role: f.get("role"), next },
+          body: { name: isi.name.trim(), email: isi.email.trim(), phone: isi.phone.trim(), password: sandi, role: peran, next },
         });
         if (r.ok) {
           pindah(r.data.tujuan);
@@ -46,49 +101,41 @@ export function FormDaftar({ next, peranAwal }: { next?: string; peranAwal: stri
         setGalat(r.kode === "CONFLICT" ? "Email ini sudah terdaftar. Silakan masuk, atau pakai email lain." : r.pesan);
       }}
     >
+      <p role="status" className="text-xs font-semibold text-lumut">Langkah 2 dari 2 · mendaftar sebagai {terpilih.sebagai}</p>
+      <h2 className="text-xl">Data singkat Anda</h2>
+      {STATIS ? (
+        <Pesan jenis="info">
+          Ini demo: akun hanya tersimpan di peramban ini dan tidak dikirim ke mana pun. Pakai nama, email, dan nomor contoh, jangan data asli.
+        </Pesan>
+      ) : null}
       {galat ? <Pesan jenis="gagal">{galat}</Pesan> : null}
-      <fieldset>
-        <legend className="label">Saya mendaftar sebagai</legend>
-        <div className="mt-1 grid gap-2">
-          {PERAN.map((p) => (
-            <label key={p.value} className="flex cursor-pointer items-start gap-3 rounded-md border border-[#8a9a90] bg-putih p-3 has-[:checked]:border-daun-700 has-[:checked]:bg-daun-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-kunyit-500">
-              <input type="radio" name="role" value={p.value} defaultChecked={p.value === peranAwal} required className="mt-1 h-4 w-4 accent-daun-700" />
-              <span>
-                <span className="block font-semibold">{p.nama}</span>
-                <span className="block text-sm text-lumut">{p.isi}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-        {salah("role")}
-      </fieldset>
       <div>
         <label htmlFor="name" className="label">Nama lengkap</label>
-        <input id="name" name="name" required autoComplete="name" className="isian" {...atribut("name")} />
+        <input autoComplete="name" {...atribut("name")} />
         {salah("name")}
       </div>
       <div>
         <label htmlFor="email" className="label">Email</label>
-        <input id="email" name="email" type="email" required autoComplete="email" inputMode="email" className="isian" {...atribut("email")} />
+        <input type="email" autoComplete="email" inputMode="email" autoCapitalize="none" placeholder="nama@email.com" {...atribut("email")} />
         {salah("email")}
       </div>
       <div>
         <label htmlFor="phone" className="label">Nomor HP</label>
-        <input id="phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" className="isian" placeholder="08…" {...atribut("phone")} />
+        <input type="tel" autoComplete="tel" inputMode="tel" placeholder="08…" {...atribut("phone")} />
         {salah("phone")}
       </div>
       <div>
-        <label htmlFor="password" className="label">Kata sandi</label>
-        <input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" className="isian" {...atribut("password")} />
-        <p id="p-password" className="petunjuk">Minimal 8 huruf atau angka.</p>
-        {salah("password")}
+        <IsianSandi id="password" name="password" label="Kata sandi" autoComplete="new-password" value={sandi} onChange={setSandi} galat={rincian.password} deskripsiOleh="syarat-sandi" />
+        <SyaratSandi nilai={sandi} id="syarat-sandi" />
       </div>
-      <button type="submit" className="tombol tombol-utama min-h-12 w-full" disabled={sibuk}>
-        {sibuk ? "Sedang mendaftar…" : "Buat akun"}
-      </button>
-      <p className="text-sm text-lumut">
-        Sudah punya akun? <Link href="/masuk" className="tautan">Masuk</Link>
-      </p>
+      <div className="flex flex-col-reverse gap-3 sm:flex-row">
+        <button type="button" className="tombol tombol-kedua min-h-[52px]" onClick={() => setLangkah(1)} disabled={sibuk}>
+          Kembali
+        </button>
+        <button type="submit" className="tombol tombol-utama min-h-[52px] flex-1" disabled={sibuk}>
+          {sibuk ? "Sedang mendaftar…" : "Buat akun"}
+        </button>
+      </div>
     </form>
   );
 }
