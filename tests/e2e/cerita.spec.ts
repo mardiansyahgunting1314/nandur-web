@@ -19,7 +19,7 @@ test("cerita demo: tanam, lapor, cairkan, pantau, jual, bagi hasil", async ({ pa
   await expect(page.getByText("Hasil tidak dijamin", { exact: false }).first()).toBeVisible();
   await page.getByRole("link", { name: "Tanam di paket ini" }).click();
   await page.waitForURL(/\/masuk\?next=/);
-  await page.getByRole("button", { name: "Masuk dengan akun demo" }).click();
+  await page.getByRole("button", { name: "Coba tanpa mendaftar" }).click();
   await page.waitForURL(`**/penanam/tanam/${paket.id}`);
 
   await expect(page.getByRole("status").filter({ hasText: "Langkah 1 dari 4" })).toBeVisible();
@@ -45,7 +45,7 @@ test("cerita demo: tanam, lapor, cairkan, pantau, jual, bagi hasil", async ({ pa
   await page.getByRole("checkbox", { name: /Saya sudah membaca/ }).check();
   await pesan.click();
   await page.waitForURL(/\/penanam\/investasi\/[^/]+\/bayar$/);
-  await expect(page.getByText("Ini simulasi, tidak ada uang yang berpindah.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Pembayaran simulasi, tidak ada uang yang berpindah.", { exact: false })).toBeVisible();
   await expect(page.locator("dd", { hasText: total }).first()).toBeVisible();
   await page.getByRole("button", { name: "Bayar (simulasi)" }).click();
   await tegaskan(page, /Ya, bayar/);

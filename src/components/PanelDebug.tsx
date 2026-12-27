@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bacaCatatan, hapusCatatan } from "@/lib/catatan";
 import { infoDebug, tesKoneksi } from "@/lib/klien";
+import { TombolMulaiUlang } from "./KepalaKlien";
 import { STATIS } from "@/lib/target";
 
 type Catatan = ReturnType<typeof bacaCatatan>[number];
@@ -95,12 +96,12 @@ export function PanelDebug({ nama, peran }: { nama: string | null; peran: string
       "Info debug NANDUR (web)",
       `Waktu: ${new Date().toISOString()}`,
       `Versi: ${info?.versi ?? "tidak diketahui"}`,
-      `Target: ${info ? (info.target === "statis" ? "demo statis di peramban" : "aplikasi server") : "tidak diketahui"}`,
+      `Target: ${info ? (info.target === "statis" ? "statis di peramban" : "aplikasi server") : "tidak diketahui"}`,
       `Alamat server: ${info?.alamatServer ?? "tidak diketahui"}`,
-      `Mode demo: ${info ? (info.demo ? "ya" : "tidak") : "tidak diketahui"}`,
+      `Mode coba: ${info ? (info.demo ? "ya" : "tidak") : "tidak diketahui"}`,
       `Peran aktif: ${peran ?? "belum masuk"}`,
       `Tes koneksi: ${tes ? `${tes.ok ? "berhasil" : "gagal"}, ${tes.ms} ms, ${tes.keterangan}` : "belum dijalankan"}`,
-      ...(STATIS ? [`Data demo tersimpan: ${ukuran ?? "tidak ada"}`] : []),
+      ...(STATIS ? [`Data contoh tersimpan: ${ukuran ?? "tidak ada"}`] : []),
       `Peramban: ${typeof navigator === "undefined" ? "-" : navigator.userAgent}`,
       `Layar: ${typeof window === "undefined" ? "-" : `${window.innerWidth}x${window.innerHeight}`}`,
       "",
@@ -147,13 +148,16 @@ export function PanelDebug({ nama, peran }: { nama: string | null; peran: string
         ) : null}
         <dl className="mt-2 divide-y divide-garis">
           <Baris nama="Versi aplikasi">{info ? <span className="angka">{info.versi}</span> : gagalInfo ? "Tidak diketahui" : "Memuat…"}</Baris>
-          <Baris nama="Target">{info ? (info.target === "statis" ? "Demo statis di peramban" : "Aplikasi server") : gagalInfo ? "Tidak diketahui" : "Memuat…"}</Baris>
+          <Baris nama="Target">{info ? (info.target === "statis" ? "Statis di peramban" : "Aplikasi server") : gagalInfo ? "Tidak diketahui" : "Memuat…"}</Baris>
           <Baris nama="Alamat server">{info ? info.alamatServer : gagalInfo ? "Tidak diketahui" : "Memuat…"}</Baris>
           <Baris nama="Peran aktif">{peran ? `${peran}${nama ? ` (${nama})` : ""}` : "Belum masuk"}</Baris>
-          {STATIS ? <Baris nama="Data demo tersimpan">{ukuran ?? "Belum ada"}</Baris> : null}
+          {STATIS ? <Baris nama="Data contoh tersimpan">{ukuran ?? "Belum ada"}</Baris> : null}
         </dl>
         {STATIS ? (
-          <p className="petunjuk">Data demo hanya ada di peramban ini. Untuk mengembalikannya ke awal, tekan &ldquo;Mulai ulang demo&rdquo; di pita paling atas.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <p className="petunjuk !mt-0">Data contoh hanya ada di peramban ini.</p>
+            <TombolMulaiUlang className="tombol tombol-kedua" />
+          </div>
         ) : null}
       </section>
 

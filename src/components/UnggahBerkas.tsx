@@ -76,7 +76,7 @@ export function UnggahBerkas({
       </label>
       <p id={`${id}-p`} className="petunjuk">
         {petunjuk ?? `Paling besar ${TEKS_BATAS}.`}
-        {STATIS ? " Pada demo, berkas paling besar 300 KB dan hanya tersimpan di peramban ini; jangan unggah dokumen asli." : ""}
+        {STATIS ? " Versi pratinjau: berkas paling besar 300 KB dan hanya tersimpan di peramban ini. Gunakan berkas contoh." : ""}
       </p>
       {sibuk ? (
         <p role="status" className="mt-1 text-xs font-semibold text-daun-700">

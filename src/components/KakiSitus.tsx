@@ -1,7 +1,8 @@
 import Link from "@/components/Taut";
 import { Logo } from "./Logo";
 
-export function KakiSitus() {
+/** `contoh`: data yang tampil adalah data contoh (mode coba atau target statis). */
+export function KakiSitus({ contoh = false }: { contoh?: boolean }) {
   return (
     <footer className="mt-16 border-t border-putih/70 bg-putih/90">
       <div className="wadah grid gap-8 py-10 md:grid-cols-[1.2fr_1fr_1.6fr]">
@@ -26,6 +27,12 @@ export function KakiSitus() {
             selalu berupa rentang dan tidak dijamin, karena pohon bergantung pada cuaca, hama, dan harga pasar.
           </p>
         </div>
+      </div>
+      <div className="border-t border-garis">
+        <p className="wadah flex flex-wrap items-center gap-x-4 gap-y-1 py-4 text-xs text-lumut">
+          <span>{contoh ? "Versi pratinjau. Data berupa contoh dan pembayaran berupa simulasi." : "Versi pratinjau. Pembayaran berupa simulasi."}</span>
+          {contoh ? <Link className="tautan" href="/debug">Debug</Link> : null}
+        </p>
       </div>
     </footer>
   );

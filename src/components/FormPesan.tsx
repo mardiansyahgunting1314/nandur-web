@@ -97,7 +97,7 @@ export function FormPesan({ idHasil, satuan, tersedia, hargaSatuan }: { idHasil:
           aria-describedby="p-alamat"
         />
         <p id="p-alamat" className={`petunjuk ${rincian.shippingAddress ? "font-semibold !text-bahaya" : ""}`}>
-          {rincian.shippingAddress ?? (STATIS ? "Demo: tulis alamat contoh saja, jangan alamat asli Anda." : "Tulis lengkap: jalan, desa atau kelurahan, kecamatan, kota, dan kode pos.")}
+          {rincian.shippingAddress ?? (STATIS ? "Versi pratinjau: tulis alamat contoh, bukan alamat asli Anda." : "Tulis lengkap: jalan, desa atau kelurahan, kecamatan, kota, dan kode pos.")}
         </p>
       </div>
       <button type="submit" className="tombol tombol-utama min-h-12 w-full" disabled={Boolean(galatJumlah)}>

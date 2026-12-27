@@ -10,7 +10,7 @@ import { SyaratSandi, sandiLayak } from "./SyaratSandi";
 const JEDA_KIRIM_ULANG = 60;
 
 function pesanGalat(kode: string, pesan: string): string {
-  if (kode === "DEMO_ACCOUNT") return "Akun demo dipakai bersama, jadi kata sandinya tidak bisa diubah. Kata sandinya tetap password123.";
+  if (kode === "DEMO_ACCOUNT") return "Akun coba dipakai bersama, jadi kata sandinya tidak bisa diubah.";
   if (kode === "EMAIL_NOT_CONFIGURED") return "Server ini belum bisa mengirim email, jadi kode tidak dapat dikirim. Hubungi pengelola NANDUR.";
   if (kode === "RATE_LIMITED") return "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.";
   return pesan;
@@ -98,9 +98,9 @@ export function FormLupaSandi({ emailAwal = "" }: { emailAwal?: string }) {
           Kode 6 angka dikirim ke <strong className="break-all">{email.trim()}</strong> bila email itu terdaftar. Kode berlaku 15 menit.
         </p>
         {kodeDemo ? (
-          <Pesan jenis="info">
-            Mode demo: email tidak dikirim. Kode Anda: <strong className="angka text-base tracking-widest">{kodeDemo}</strong>
-          </Pesan>
+          <p role="status" className="rounded-md border border-garis bg-putih px-4 py-3 text-sm text-tinta">
+            Versi pratinjau: email belum dikirim. Kode Anda <strong className="angka text-base tracking-widest">{kodeDemo}</strong>
+          </p>
         ) : null}
         {galat ? <Pesan jenis="gagal">{galat}</Pesan> : null}
         <div>

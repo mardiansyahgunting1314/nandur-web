@@ -39,16 +39,16 @@ export function harusBersih(c: Catatan) {
 
 export async function masukDemo(page: Page) {
   await page.goto(alamat("/masuk/"));
-  await page.getByRole("button", { name: "Masuk dengan akun demo" }).click();
+  await page.getByRole("button", { name: "Coba tanpa mendaftar" }).click();
   await page.waitForURL(`**${AWALAN}/penanam/`);
 }
 
 export async function gantiPeran(page: Page, peran: "Penanam" | "Petani" | "Pembeli" | "Admin") {
   const beranda = { Penanam: "/penanam/", Petani: "/petani/", Pembeli: "/pembeli/pesanan/", Admin: "/admin/" }[peran];
-  const tombol = page.getByRole("group", { name: "Ganti peran" }).getByRole("button", { name: peran, exact: true });
-  await tombol.click();
+  await page.getByRole("button", { name: /^Menu akun/ }).click();
+  await page.getByRole("group", { name: "Ganti peran" }).getByRole("button", { name: peran, exact: true }).click();
   await page.waitForURL(`**${AWALAN}${beranda}`);
-  await expect(tombol).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: new RegExp(`^Menu akun: .*, ${peran}$`) })).toBeVisible();
 }
 
 export async function tegaskan(page: Page, teksYa: string | RegExp) {

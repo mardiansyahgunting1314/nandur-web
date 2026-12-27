@@ -8,18 +8,18 @@ import { aset } from "@/lib/target";
 import { KepalaStatis } from "@/statis/KepalaStatis";
 
 // Tata letak untuk build statis (GitHub Pages). Padanan layout.tsx; bedanya hanya kepala halaman,
-// yang membaca sesi demo dari peramban, dan pita "Ini demo".
+// yang membaca sesi demo dari peramban, dan menu akun.
 const situs = process.env.NANDUR_SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: situs ? new URL(situs) : undefined,
-  title: { default: "NANDUR: tanam pohon, pantau tumbuhnya (demo)", template: "%s · NANDUR" },
+  title: { default: "NANDUR: tanam pohon, pantau tumbuhnya", template: "%s · NANDUR" },
   description:
-    "Demo NANDUR yang berjalan di peramban dengan data contoh. NANDUR menghubungkan penanam, petani, dan pembeli hasil panen.",
+    "NANDUR menghubungkan penanam, petani, dan pembeli hasil panen. Versi pratinjau dengan data contoh.",
   robots: { index: false },
   openGraph: {
-    title: "NANDUR (demo)",
-    description: "Tanam pohon di lahan petani, pantau tumbuhnya, bagi hasil panennya. Demo dengan data contoh.",
+    title: "NANDUR",
+    description: "Tanam pohon di lahan petani, pantau tumbuhnya, bagi hasil panennya. Versi pratinjau dengan data contoh.",
     // Gambar pratinjau butuh alamat mutlak; hanya dipasang bila alamat situs diketahui saat build.
     images: situs ? [{ url: aset("/logo/ikon-630.png"), width: 630, height: 630, alt: "NANDUR" }] : undefined,
     locale: "id_ID",
@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="isi" className="flex-1">
           {children}
         </main>
-        <KakiSitus />
+        <KakiSitus contoh />
       </body>
     </html>
   );

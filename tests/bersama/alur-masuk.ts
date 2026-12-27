@@ -10,6 +10,8 @@ export async function alurMasuk(page: Page, alamat: (jalur: string) => string, p
 
   // Masuk: tautan lupa kata sandi dan daftar ada, kata sandi bisa dilihat
   await page.goto(alamat("/masuk"));
+  await expect(page.getByText(/demo/i)).toHaveCount(0);
+  await expect(page.locator("main").getByText("Versi pratinjau. Data berupa contoh dan pembayaran berupa simulasi.")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tanam pohon, pantau dari mana saja.");
   await page.getByLabel("Kata sandi", { exact: true }).fill("rahasia");
   await page.getByRole("button", { name: "Lihat", exact: true }).click();
@@ -62,7 +64,7 @@ export async function alurMasuk(page: Page, alamat: (jalur: string) => string, p
   await expect(page.getByLabel("Email")).toHaveValue(email);
   await page.getByRole("button", { name: "Kirim kode" }).click();
   await expect(page.getByText("Langkah 2 dari 3")).toBeVisible();
-  await expect(page.getByText("Mode demo: email tidak dikirim.")).toBeVisible();
+  await expect(page.getByText("Versi pratinjau: email belum dikirim.")).toBeVisible();
   const kode = (await page.locator("strong.angka").innerText()).trim();
   expect(kode).toMatch(/^\d{6}$/);
   await expect(page.getByText(/Kirim ulang dalam \d+ detik/)).toBeVisible();
@@ -111,5 +113,5 @@ export async function alurMasuk(page: Page, alamat: (jalur: string) => string, p
   await page.goto(alamat("/lupa-sandi"));
   await page.getByLabel("Email").fill("demo@nandor.com");
   await page.getByRole("button", { name: "Kirim kode" }).click();
-  await expect(page.locator("main").getByRole("alert")).toContainText("Akun demo dipakai bersama");
+  await expect(page.locator("main").getByRole("alert")).toContainText("Akun coba dipakai bersama");
 }

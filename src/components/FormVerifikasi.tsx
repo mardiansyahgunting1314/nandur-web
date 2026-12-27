@@ -79,7 +79,7 @@ export function FormVerifikasi({ namaAkun }: { namaAkun: string }) {
     >
       {STATIS ? (
         <Pesan jenis="info">
-          Ini demo: data di formulir ini hanya tersimpan di peramban Anda. Pakai angka karangan, jangan NIK, rekening, atau KTP asli.
+          Versi pratinjau: gunakan data contoh, bukan NIK, rekening, atau KTP asli.
         </Pesan>
       ) : null}
       {galat ? <Pesan jenis="gagal">{galat}</Pesan> : null}

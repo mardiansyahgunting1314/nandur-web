@@ -71,7 +71,7 @@ Bedanya dengan aplikasi sungguhan:
 
 | | Aplikasi sungguhan (`npm run build`) | Demo statis (`npm run build:statis`) |
 |---|---|---|
-| Data | NANDUR API | Data contoh fiktif di peramban Anda (`localStorage`). Orang lain tidak melihat perubahan Anda. Tombol **Mulai ulang demo** mengembalikannya ke awal |
+| Data | NANDUR API | Data contoh fiktif di peramban Anda (`localStorage`). Orang lain tidak melihat perubahan Anda. **Mulai ulang data contoh** (menu akun atau halaman Debug) mengembalikannya ke awal |
 | Masuk | Sesi sungguhan: token di cookie httpOnly, penjaga peran di server | Bukan autentikasi sungguhan. Hanya akun contoh; penjagaan peran hanya di peramban |
 | Pendaftaran dan lupa kata sandi | Ada. Kode atur ulang dikirim lewat email; pada API mode demo kodenya ditampilkan di layar | Berjalan di peramban saja: akun tersimpan di `localStorage` (kata sandi tidak disimpan apa adanya) dan kode ditampilkan di layar. Layar mengingatkan agar tidak memakai data asli |
 | Laporan dan panen petani | Dikirim dari aplikasi HP | Tombol **Kirim laporan contoh** dan **Catat panen contoh** di halaman Petani |

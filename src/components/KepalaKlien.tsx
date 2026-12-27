@@ -1,13 +1,13 @@
 "use client";
 import Link from "@/components/Taut";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { rapikan } from "@/lib/jalur";
 import { kirimKe, usePindahSesi } from "@/lib/klien";
 import { label } from "@/lib/labels";
 import { DialogKonfirmasi } from "./DialogKonfirmasi";
 import { STATIS } from "@/lib/target";
-import type { Role } from "@/lib/types";
+import type { Role, User } from "@/lib/types";
 
 export function TautanNav({ href, persis, children }: { href: string; persis?: boolean; children: ReactNode }) {
   const jalur = rapikan(usePathname());
@@ -47,20 +47,80 @@ export function TombolKeluar() {
 
 const URUTAN: Role[] = ["INVESTOR", "FARMER", "BUYER", "ADMIN"];
 
-/**
- * Satu pita tipis untuk mode demo: tanda "Demo", ganti peran (akun demo), mulai ulang (demo statis), dan Debug.
- * Pada layar sempit pita digulir ke samping, tidak menumpuk.
- */
-export function PitaDemo({ peranKini }: { peranKini: Role | null }) {
-  const [sibuk, setSibuk] = useState<Role | null>(null);
-  const [galat, setGalat] = useState<string | null>(null);
+/** Mengembalikan data contoh ke keadaan awal (hanya pada target statis), setelah konfirmasi. */
+export function TombolMulaiUlang({ className, onSelesai }: { className?: string; onSelesai?: () => void }) {
   const [tanya, setTanya] = useState(false);
   const pindah = usePindahSesi();
+  return (
+    <>
+      <button type="button" className={className} onClick={() => setTanya(true)}>
+        Mulai ulang data contoh
+      </button>
+      <DialogKonfirmasi
+        buka={tanya}
+        judul="Mulai ulang data contoh?"
+        teksYa="Ya, mulai ulang"
+        onTutup={() => setTanya(false)}
+        onYa={async () => {
+          await kirimKe("/api/sesi/mulai-ulang");
+          setTanya(false);
+          onSelesai?.();
+          pindah("/");
+        }}
+      >
+        <p>Versi pratinjau ini menyimpan datanya di peramban Anda. Orang lain tidak melihat perubahan Anda.</p>
+        <p>Bila dimulai ulang, semua yang Anda lakukan (akun, investasi, laporan, pesanan) dihapus dari peramban ini, lalu data contoh kembali seperti semula.</p>
+      </DialogKonfirmasi>
+    </>
+  );
+}
+
+function inisial(nama: string): string {
+  const kata = nama.trim().split(/\s+/).filter(Boolean);
+  return ((kata[0]?.[0] ?? "") + (kata.length > 1 ? (kata[kata.length - 1][0] ?? "") : "")).toUpperCase() || "?";
+}
+
+/**
+ * Menu akun di kanan atas. Pola "disclosure": tombol dengan aria-expanded, isi berupa tautan dan tombol biasa,
+ * sehingga Tab berjalan wajar. Esc dan klik di luar menutup; Esc mengembalikan fokus ke tombol.
+ * `coba` menambah kelompok "Mode coba": ganti peran (akun contoh), mulai ulang (target statis), dan Debug.
+ */
+export function MenuAkun({ user, coba }: { user: User; coba: boolean }) {
+  const [buka, setBuka] = useState(false);
+  const [sibuk, setSibuk] = useState<Role | null>(null);
+  const [galat, setGalat] = useState<string | null>(null);
+  const bungkus = useRef<HTMLDivElement>(null);
+  const tombol = useRef<HTMLButtonElement>(null);
+  const idPanel = useId();
+  const pindah = usePindahSesi();
+  const jalur = usePathname();
+  const [jalurBuka, setJalurBuka] = useState(jalur);
+  if (buka && jalur !== jalurBuka) setBuka(false);
+
+  useEffect(() => {
+    if (!buka) return;
+    const luar = (e: PointerEvent) => {
+      if (bungkus.current && e.target instanceof Node && !bungkus.current.contains(e.target)) setBuka(false);
+    };
+    const tekan = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      setBuka(false);
+      tombol.current?.focus();
+    };
+    document.addEventListener("pointerdown", luar);
+    document.addEventListener("keydown", tekan);
+    return () => {
+      document.removeEventListener("pointerdown", luar);
+      document.removeEventListener("keydown", tekan);
+    };
+  }, [buka]);
+
   async function ganti(role: Role) {
     setSibuk(role);
     setGalat(null);
     const r = await kirimKe<{ tujuan: string }>("/api/sesi/ganti-peran", { body: { role } });
     if (r.ok) {
+      setBuka(false);
       pindah(r.data.tujuan);
       if (STATIS) setSibuk(null);
     } else {
@@ -68,65 +128,76 @@ export function PitaDemo({ peranKini }: { peranKini: Role | null }) {
       setSibuk(null);
     }
   }
-  const pil = "inline-flex min-h-8 items-center rounded-full border px-3 font-semibold";
+
+  const butir = "flex min-h-11 w-full items-center rounded-[10px] px-3 text-left text-sm font-semibold text-daun-900 hover:bg-daun-100";
   return (
-    <div className="border-b border-putih/70 bg-kunyit-100 text-daun-900">
-      <div className="wadah relative flex items-center gap-2 overflow-x-auto whitespace-nowrap py-1 text-xs" role="region" aria-label="Mode demo" tabIndex={-1}>
-        <span className="rounded-full bg-kunyit-500 px-2.5 py-1 font-bold">Demo</span>
-        <span className="mr-1">{STATIS ? "Data contoh di peramban ini, hanya Anda yang melihat." : "Data fiktif."}</span>
-        {peranKini ? (
-          <div role="group" aria-label="Ganti peran" className="flex items-center gap-1">
-            <span className="sr-only sm:not-sr-only sm:mr-1">Peran:</span>
-            {URUTAN.map((r) => (
-              <button
-                key={r}
-                type="button"
-                aria-pressed={r === peranKini}
-                disabled={sibuk !== null || r === peranKini}
-                onClick={() => ganti(r)}
-                className={`${pil} ${r === peranKini ? "border-daun-900 bg-daun-900 text-putih" : "border-daun-900/50 hover:bg-daun-900/10"} disabled:cursor-default`}
-              >
-                {sibuk === r ? "Mengganti…" : label("role", r)}
-              </button>
-            ))}
+    <div ref={bungkus} className="sm:relative">
+      <button
+        ref={tombol}
+        type="button"
+        aria-expanded={buka}
+        aria-controls={idPanel}
+        aria-label={`Menu akun: ${user.name}, ${label("role", user.role)}`}
+        onClick={() => {
+          setJalurBuka(jalur);
+          setBuka((b) => !b);
+        }}
+        className="flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-2 text-left hover:bg-putih/10 sm:pr-3"
+      >
+        <span aria-hidden className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-kunyit-500 text-sm font-bold text-daun-900">
+          {inisial(user.name)}
+        </span>
+        <span aria-hidden className="hidden max-w-[11rem] text-xs leading-tight sm:block">
+          <span className="block truncate font-semibold">{user.name}</span>
+          <span className="block truncate text-daun-100">{label("role", user.role)}</span>
+        </span>
+        <svg aria-hidden viewBox="0 0 12 12" className={`h-3 w-3 flex-none transition-transform ${buka ? "rotate-180" : ""}`}>
+          <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <div
+        id={idPanel}
+        hidden={!buka}
+        className="absolute inset-x-2 top-[3.75rem] z-50 rounded-[18px] border border-garis bg-putih p-2 text-tinta shadow-[var(--kaca-bayang)] sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72"
+      >
+        <p className="truncate px-3 pt-2 text-sm font-semibold text-daun-900">{user.name}</p>
+        <p className="px-3 pb-2 text-xs text-lumut">{label("role", user.role)}</p>
+        <Link href="/akun" className={butir}>
+          Akun saya
+        </Link>
+        {coba ? (
+          <div className="mt-1 border-t border-garis pt-2">
+            <p className="px-3 text-xs font-semibold text-lumut">Mode coba</p>
+            {user.demo ? (
+              <div role="group" aria-label="Ganti peran" className="flex flex-wrap gap-1.5 px-3 py-2">
+                {URUTAN.map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    aria-pressed={r === user.role}
+                    disabled={sibuk !== null || r === user.role}
+                    onClick={() => ganti(r)}
+                    className={`inline-flex min-h-10 items-center rounded-full border px-3 text-xs font-semibold ${
+                      r === user.role ? "border-daun-900 bg-daun-900 text-putih" : "border-lumut text-daun-900 hover:bg-daun-100"
+                    } disabled:cursor-default`}
+                  >
+                    {sibuk === r ? "Mengganti…" : label("role", r)}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {galat ? (
+              <p role="alert" className="px-3 pb-1 text-xs font-semibold text-bahaya">
+                Gagal mengganti peran: {galat}
+              </p>
+            ) : null}
+            {STATIS ? <TombolMulaiUlang className={butir} onSelesai={() => setBuka(false)} /> : null}
+            <Link href="/debug" className={butir}>
+              Debug
+            </Link>
           </div>
         ) : null}
-        <span className="ml-auto flex items-center gap-1 pl-2">
-          {STATIS ? (
-            <button type="button" className={`${pil} border-transparent underline underline-offset-2 hover:bg-daun-900/10`} onClick={() => setTanya(true)}>
-              Mulai ulang demo
-            </button>
-          ) : null}
-          <Link href="/debug" className={`${pil} border-transparent underline underline-offset-2 hover:bg-daun-900/10`}>
-            Debug
-          </Link>
-        </span>
-        {galat ? (
-          <span role="alert" className="font-semibold">
-            Gagal mengganti peran: {galat}
-          </span>
-        ) : null}
       </div>
-      {STATIS ? (
-        <DialogKonfirmasi
-          buka={tanya}
-          judul="Mulai ulang demo?"
-          teksYa="Ya, mulai ulang"
-          onTutup={() => setTanya(false)}
-          onYa={async () => {
-            await kirimKe("/api/sesi/mulai-ulang");
-            setTanya(false);
-            pindah("/");
-          }}
-        >
-          <p>
-            Demo ini berjalan di peramban Anda dengan data contoh; tidak ada orang lain yang melihat perubahan Anda dan tidak ada uang yang berpindah.
-          </p>
-          <p>
-            Bila dimulai ulang, semua yang Anda lakukan (akun, investasi, laporan, pesanan) dihapus dari peramban ini, lalu data contoh kembali seperti semula.
-          </p>
-        </DialogKonfirmasi>
-      ) : null}
     </div>
   );
 }

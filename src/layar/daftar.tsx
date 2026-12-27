@@ -14,6 +14,7 @@ export async function layar(k: Konteks) {
   const peran = salahSatu(sp.peran, ["INVESTOR", "FARMER", "BUYER"] as const) ?? "INVESTOR";
   return (
     <BingkaiMasuk
+      contoh={k.demo}
       judul="Buat akun NANDUR"
       kaki={
         <>

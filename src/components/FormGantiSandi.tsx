@@ -5,7 +5,7 @@ import { IsianSandi } from "./IsianSandi";
 import { Pesan } from "./Keadaan";
 import { SyaratSandi, sandiLayak } from "./SyaratSandi";
 
-const PESAN_DEMO = "Akun demo dipakai bersama, jadi kata sandinya tidak bisa diganti. Daftar akun sendiri untuk mencoba fitur ini.";
+const PESAN_DEMO = "Akun coba dipakai bersama, jadi kata sandinya tidak bisa diganti. Daftar akun sendiri untuk mencoba fitur ini.";
 
 export function FormGantiSandi() {
   const [lama, setLama] = useState("");

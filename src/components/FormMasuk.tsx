@@ -2,7 +2,6 @@
 import Link from "@/components/Taut";
 import { useState } from "react";
 import { kirimKe, usePindahSesi } from "@/lib/klien";
-import { STATIS } from "@/lib/target";
 import { IsianSandi } from "./IsianSandi";
 import { Pesan } from "./Keadaan";
 
@@ -58,11 +57,8 @@ export function FormMasuk({ next, demo, emailAwal = "" }: { next?: string; demo:
       {demo ? (
         <div>
           <button type="button" className="tombol tombol-kedua min-h-12 w-full" disabled={sibuk !== null} onClick={() => void masuk("/api/sesi/demo", {}, "demo")}>
-            {sibuk === "demo" ? "Sedang masuk…" : "Masuk dengan akun demo"}
+            {sibuk === "demo" ? "Sedang masuk…" : "Coba tanpa mendaftar"}
           </button>
-          <p className="petunjuk text-center">
-            {STATIS ? "Data contoh. Jangan isi email atau kata sandi asli Anda." : "Data fiktif, bisa berganti peran."}
-          </p>
         </div>
       ) : null}
     </div>

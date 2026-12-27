@@ -1,9 +1,8 @@
 import Link from "@/components/Taut";
-import { label } from "@/lib/labels";
 import { STATIS } from "@/lib/target";
 import type { Role, User } from "@/lib/types";
 import { Logo } from "./Logo";
-import { PitaDemo, TautanNav, TombolKeluar } from "./KepalaKlien";
+import { MenuAkun, TautanNav, TombolKeluar } from "./KepalaKlien";
 
 const MENU: Record<Role | "TAMU", { href: string; teks: string }[]> = {
   TAMU: [
@@ -42,33 +41,22 @@ const MENU: Record<Role | "TAMU", { href: string; teks: string }[]> = {
 };
 
 /** Kepala halaman. Murni tampilan: pengguna diberikan oleh pembungkus tiap target. */
-export function KepalaTampil({ user, memuat = false }: { user: User | null; memuat?: boolean }) {
+export function KepalaTampil({ user, memuat = false, coba = STATIS }: { user: User | null; memuat?: boolean; coba?: boolean }) {
   const menu = MENU[user?.role ?? "TAMU"];
   return (
-    <header className="z-40 text-putih md:sticky md:top-0">
+    <header className="relative z-40 text-putih md:sticky md:top-0">
       <a href="#isi" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-putih focus:px-3 focus:py-2 focus:text-daun-900">
         Langsung ke isi
       </a>
-      {STATIS || user?.demo ? <PitaDemo peranKini={user?.demo ? user.role : null} /> : null}
       <div className="bilah-utama wadah pt-3">
-      <div className="kaca-gelap buram flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 sm:px-5">
+      <div className="kaca-gelap buram relative flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 sm:px-5">
         <Link href="/" aria-label="NANDUR, ke beranda" className="flex min-h-11 items-center rounded-md">
           <Logo ragam="gelap" tinggi={30} />
         </Link>
         <div className="order-2 ml-auto flex items-center gap-2 sm:order-3">
           {memuat ? null : user ? (
             <>
-              <Link
-                href="/akun"
-                aria-label={`Akun saya: ${user.name}, ${label("role", user.role)}`}
-                className="flex min-h-11 max-w-[9.5rem] flex-col justify-center rounded-md px-2 text-right text-xs leading-tight hover:bg-putih/10 sm:max-w-[14rem]"
-              >
-                <span className="block truncate font-semibold underline decoration-putih/50 underline-offset-2">
-                  <span className="sm:hidden">Akun</span>
-                  <span className="hidden sm:inline">{user.name}</span>
-                </span>
-                <span className="hidden truncate text-daun-100 sm:block">{label("role", user.role)}</span>
-              </Link>
+              <MenuAkun user={user} coba={coba || Boolean(user.demo)} />
               <TombolKeluar />
             </>
           ) : (

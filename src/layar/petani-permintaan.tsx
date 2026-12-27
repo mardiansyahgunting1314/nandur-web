@@ -16,7 +16,7 @@ export async function layar(k: Konteks) {
       <div className="mt-6">
         <Pesan jenis="info">
           {k.statis ? (
-            <>Punya hasil yang cocok? Pada demo ini, tekan &ldquo;Catat panen contoh dan jual di Pasar&rdquo; di <Link href="/petani" className="tautan">Ringkasan</Link>. Pembeli lalu memesannya di Pasar.</>
+            <>Punya hasil yang cocok? Pada versi pratinjau ini, tekan &ldquo;Catat panen contoh dan jual di Pasar&rdquo; di <Link href="/petani" className="tautan">Ringkasan</Link>. Pembeli lalu memesannya di Pasar.</>
           ) : (
             <>Punya hasil yang cocok? Catat panen Anda dan jual di Pasar lewat aplikasi NANDUR di HP. Pembeli lalu memesannya di Pasar.</>
           )}

@@ -164,7 +164,7 @@ export function FormPermintaan() {
         <textarea id="specification" name="specification" className="isian min-h-20" maxLength={500} placeholder="Misalnya: berat 300 sampai 500 gram per buah" {...atribut("specification", "p-spek")} />
         {salah("specification") ?? (
           <p id="p-spek" className="petunjuk">
-            {STATIS ? "Demo: jangan tulis nama, nomor HP, atau alamat asli." : "Ukuran, mutu, atau cara kirim. Jangan tulis nomor HP di sini."}
+            {STATIS ? "Versi pratinjau: jangan tulis nama, nomor HP, atau alamat asli." : "Ukuran, mutu, atau cara kirim. Jangan tulis nomor HP di sini."}
           </p>
         )}
       </div>

@@ -3,6 +3,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/bricolage-grotesque";
 import "./globals.css";
 import { KakiSitus } from "@/components/KakiSitus";
+import { demoAktif } from "@/lib/sesi/konfig";
 import { LatarKebun } from "@/components/LatarKebun";
 import { KepalaSitus } from "@/components/KepalaSitus";
 
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="isi" className="flex-1">
           {children}
         </main>
-        <KakiSitus />
+        <KakiSitus contoh={demoAktif()} />
       </body>
     </html>
   );

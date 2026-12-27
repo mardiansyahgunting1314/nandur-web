@@ -6,7 +6,7 @@ test("tamu dialihkan ke halaman Masuk, lalu kembali ke tujuan yang aman saja", a
   await expect(page).toHaveURL(/\/masuk\?next=%2Fadmin%2Flaporan$/);
   // next berbahaya diabaikan
   await page.goto("/masuk?next=https://jahat.example/curi");
-  await page.getByRole("button", { name: "Masuk dengan akun demo" }).click();
+  await page.getByRole("button", { name: "Coba tanpa mendaftar" }).click();
   await page.waitForURL("**/penanam");
   expect(new URL(page.url()).host).toMatch(/^localhost/);
 });

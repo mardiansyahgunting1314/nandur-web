@@ -11,6 +11,7 @@ export async function layar(k: Konteks) {
   const email = (satu(k.cari.email) ?? "").slice(0, 200);
   return (
     <BingkaiMasuk
+      contoh={k.demo}
       judul="Lupa kata sandi"
       kaki={
         <>

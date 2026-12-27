@@ -21,7 +21,7 @@ export function TidakDitemukan() {
       <p className="eyebrow">Halaman tidak ditemukan</p>
       <h1 className="mt-2 text-3xl">Jalan ini tidak menuju kebun mana pun</h1>
       <p className="mx-auto mt-3 max-w-md text-lumut">
-        Alamat yang Anda buka tidak ada, atau datanya sudah hilang karena demo dimulai ulang. Mulai lagi dari beranda.
+        Alamat yang Anda buka tidak ada, atau datanya sudah hilang karena data contoh dimulai ulang. Mulai lagi dari beranda.
       </p>
       <Taut href="/" className="tombol tombol-utama mt-6">
         Ke beranda

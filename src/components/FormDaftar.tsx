@@ -103,11 +103,7 @@ export function FormDaftar({ next, peranAwal, onLangkah }: { next?: string; pera
     >
       <p role="status" className="text-xs font-semibold text-lumut">Langkah 2 dari 2 · mendaftar sebagai {terpilih.sebagai}</p>
       <h2 className="text-xl">Data singkat Anda</h2>
-      {STATIS ? (
-        <Pesan jenis="info">
-          Ini demo: akun hanya tersimpan di peramban ini dan tidak dikirim ke mana pun. Pakai nama, email, dan nomor contoh, jangan data asli.
-        </Pesan>
-      ) : null}
+      {STATIS ? <p className="text-xs text-lumut">Versi pratinjau: gunakan data contoh, bukan data pribadi.</p> : null}
       {galat ? <Pesan jenis="gagal">{galat}</Pesan> : null}
       <div>
         <label htmlFor="name" className="label">Nama lengkap</label>

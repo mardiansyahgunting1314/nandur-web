@@ -19,7 +19,7 @@ function keHasil<T>(status: number, body: unknown): Hasil<T> {
     galat: {
       status,
       code: b?.error?.code ?? "TIDAK_DIKENAL",
-      message: b?.error?.message ?? "Data contoh tidak bisa dibaca. Coba mulai ulang demo.",
+      message: b?.error?.message ?? "Data contoh tidak bisa dibaca. Coba mulai ulang data contoh dari halaman Debug.",
     },
   };
 }
@@ -110,7 +110,7 @@ function Dalam({ layar, param, judul }: { layar: Layar; param?: Record<string, s
         else {
           pasang(
             <div className="wadah py-10">
-              <Gagal pesan="Halaman ini belum bisa ditampilkan. Coba muat ulang, atau mulai ulang demo dari pita di atas." />
+              <Gagal pesan="Halaman ini belum bisa ditampilkan. Coba muat ulang, atau mulai ulang data contoh dari halaman Debug." />
             </div>,
           );
         }

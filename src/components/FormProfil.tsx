@@ -38,7 +38,7 @@ export function FormProfil({ nama, hp }: { nama: string; hp: string }) {
       <div>
         <label htmlFor="profil-nama" className="label">Nama</label>
         <input id="profil-nama" name="name" className="isian" defaultValue={nama} required minLength={2} maxLength={80} autoComplete="name" aria-invalid={rincian.name ? true : undefined} aria-describedby={rincian.name ? "g-profil-nama" : STATIS ? "p-profil-nama" : undefined} />
-        {rincian.name ? <p id="g-profil-nama" className="mt-1 text-xs font-semibold text-bahaya">{rincian.name}</p> : STATIS ? <p id="p-profil-nama" className="petunjuk">Demo: pakai nama contoh, bukan nama asli Anda.</p> : null}
+        {rincian.name ? <p id="g-profil-nama" className="mt-1 text-xs font-semibold text-bahaya">{rincian.name}</p> : STATIS ? <p id="p-profil-nama" className="petunjuk">Versi pratinjau: gunakan nama contoh.</p> : null}
       </div>
       <div>
         <label htmlFor="profil-hp" className="label">Nomor HP</label>

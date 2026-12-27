@@ -40,15 +40,16 @@ export async function unggahFoto(petani: Awaited<ReturnType<typeof masukApi>>): 
 
 export async function masukDemo(page: Page) {
   await page.goto("/masuk");
-  await page.getByRole("button", { name: "Masuk dengan akun demo" }).click();
+  await page.getByRole("button", { name: "Coba tanpa mendaftar" }).click();
   await page.waitForURL("**/penanam");
 }
 
 export async function gantiPeran(page: Page, peran: "Penanam" | "Petani" | "Pembeli" | "Admin") {
   const beranda = { Penanam: "/penanam", Petani: "/petani", Pembeli: "/pembeli/pesanan", Admin: "/admin" }[peran];
+  await page.getByRole("button", { name: /^Menu akun/ }).click();
   await page.getByRole("group", { name: "Ganti peran" }).getByRole("button", { name: peran, exact: true }).click();
   await page.waitForURL(`**${beranda}`);
-  await expect(page.getByRole("group", { name: "Ganti peran" }).getByRole("button", { name: peran, exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: new RegExp(`^Menu akun: .*, ${peran}$`) })).toBeVisible();
 }
 
 /** Tegaskan tindakan pada dialog konfirmasi yang sedang terbuka. */

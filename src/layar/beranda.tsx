@@ -78,9 +78,7 @@ export async function layar(k: Konteks) {
               </a>
             )}
           </div>
-          <p className="mt-5 max-w-xl border-l-4 border-kunyit-500 pl-3 text-sm text-tinta">
-            Masih tahap uji: pembayaran berupa simulasi, tidak ada uang yang berpindah. Proyeksi hasil tidak dijamin.
-          </p>
+          <p className="mt-5 max-w-xl text-sm text-lumut">Proyeksi hasil berupa rentang dan tidak dijamin.</p>
         </div>
           {jenis.ok && jenis.data.length > 0 ? (
             <ProfilKetinggian jenis={jenis.data} />
@@ -117,7 +115,7 @@ export async function layar(k: Konteks) {
             <p className="text-sm text-daun-100">Angka terkini belum bisa dimuat.</p>
           )}
           {statistik.ok && k.demo ? (
-            <p className="mt-4 text-sm text-daun-100">Mode demo: angka ini, juga paket dan petani di bawah, adalah data contoh.</p>
+            <p className="mt-4 text-sm text-daun-100">Angka ini, juga paket dan petani di bawah, adalah data contoh.</p>
           ) : null}
         </div>
       </section>

@@ -34,10 +34,10 @@ async function awasi(page: Page): Promise<Catatan> {
 
 async function gantiPeran(page: Page, peran: "Penanam" | "Petani" | "Pembeli" | "Admin") {
   const beranda = { Penanam: "/penanam/", Petani: "/petani/", Pembeli: "/pembeli/pesanan/", Admin: "/admin/" }[peran];
-  const tombol = page.getByRole("group", { name: "Ganti peran" }).getByRole("button", { name: peran, exact: true });
-  await tombol.click();
+  await page.getByRole("button", { name: /^Menu akun/ }).click();
+  await page.getByRole("group", { name: "Ganti peran" }).getByRole("button", { name: peran, exact: true }).click();
   await page.waitForURL(`**${AWALAN}${beranda}`);
-  await expect(tombol).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: new RegExp(`^Menu akun: .*, ${peran}$`) })).toBeVisible();
 }
 
 async function tegaskan(page: Page, teksYa: string | RegExp) {
@@ -52,10 +52,11 @@ const menu = (page: Page, nama: string) => page.getByRole("navigation", { name: 
 test("demo statis: cerita lengkap tanpa server", async ({ page }) => {
   const c = await awasi(page);
 
-  // Beranda, logo, ikon, dan pita demo di bawah basePath
+  // Beranda, logo, ikon, di bawah basePath
   await page.goto(alamat("/"));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Tanam pohon");
-  await expect(page.getByRole("region", { name: "Mode demo" })).toContainText("Data contoh di peramban ini");
+  await expect(page.getByRole("contentinfo")).toContainText("Versi pratinjau. Data berupa contoh dan pembayaran berupa simulasi.");
+  await expect(page.getByText(/demo/i)).toHaveCount(0);
   const logo = page.getByRole("banner").getByRole("img", { name: "NANDUR" });
   await expect(logo).toBeVisible();
   expect(await logo.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
@@ -79,8 +80,7 @@ test("demo statis: cerita lengkap tanpa server", async ({ page }) => {
   await expect(page.getByText("Hasil tidak dijamin", { exact: false }).first()).toBeVisible();
   await page.getByRole("link", { name: "Tanam di paket ini" }).click();
   await page.waitForURL(/\/masuk\/\?next=/);
-  await expect(page.getByText("Jangan isi email atau kata sandi asli Anda.", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: "Masuk dengan akun demo" }).click();
+  await page.getByRole("button", { name: "Coba tanpa mendaftar" }).click();
   await page.waitForURL(/\/penanam\/tanam\/\?paketId=/);
 
   await expect(page.getByRole("status").filter({ hasText: "Langkah 1 dari 4" })).toBeVisible();
@@ -93,7 +93,7 @@ test("demo statis: cerita lengkap tanpa server", async ({ page }) => {
   await page.getByRole("checkbox", { name: /Saya sudah membaca/ }).check();
   await page.getByRole("button", { name: "Setuju dan pesan" }).click();
   await page.waitForURL(/\/penanam\/investasi\/bayar\/\?id=/);
-  await expect(page.getByText("Ini simulasi, tidak ada uang yang berpindah.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Pembayaran simulasi, tidak ada uang yang berpindah.", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Bayar (simulasi)" }).click();
   await tegaskan(page, /Ya, bayar/);
   await page.waitForURL(/\/penanam\/investasi\/\?id=[^&]+&baru=1$/);
@@ -170,7 +170,7 @@ test("demo statis: cerita lengkap tanpa server", async ({ page }) => {
   expect(judulNyata.startsWith("Sengon dari")).toBe(true);
   void judul;
   await page.getByLabel(/^Jumlah/).fill("2");
-  await expect(page.getByText("Demo: tulis alamat contoh saja", { exact: false })).toBeVisible();
+  await expect(page.getByText("Versi pratinjau: tulis alamat contoh", { exact: false })).toBeVisible();
   await page.getByLabel("Alamat pengiriman").fill("Jl. Contoh No. 1, Desa Uji, Kecamatan Uji, Kota Contoh 40000");
   await page.getByRole("button", { name: "Pesan sekarang" }).click();
   await tegaskan(page, "Ya, buat pesanan");
@@ -208,12 +208,13 @@ test("demo statis: cerita lengkap tanpa server", async ({ page }) => {
   // Keadaan tersimpan di peramban, lalu "Mulai ulang demo" mengembalikannya ke awal
   const tersimpan = await page.evaluate(() => Object.keys(localStorage));
   expect(tersimpan).toContain("nandur-demo:keadaan");
-  await page.getByRole("button", { name: "Mulai ulang demo" }).click();
+  await page.getByRole("button", { name: /^Menu akun/ }).click();
+  await page.getByRole("button", { name: "Mulai ulang data contoh" }).click();
   await tegaskan(page, "Ya, mulai ulang");
   await page.waitForURL(new RegExp(`${AWALAN}/$`));
   await expect(page.getByRole("banner").getByRole("link", { name: "Masuk" })).toBeVisible();
   await page.goto(alamat("/masuk/"));
-  await page.getByRole("button", { name: "Masuk dengan akun demo" }).click();
+  await page.getByRole("button", { name: "Coba tanpa mendaftar" }).click();
   await page.waitForURL(/\/penanam\/$/);
   await expect(page.getByText(kode)).toHaveCount(0);
 

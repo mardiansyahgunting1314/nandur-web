@@ -94,20 +94,22 @@ test("demo statis: akun demo tidak bisa mengganti kata sandi, dan menu debug ama
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const c = await awasi(page);
   await masukDemo(page);
-  await page.getByRole("banner").getByRole("link", { name: /^Akun saya/ }).click();
+  await page.getByRole("button", { name: /^Menu akun/ }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Akun saya" }).click();
   await page.waitForURL(/\/akun\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Akun saya" })).toBeVisible();
   await page.getByLabel("Kata sandi sekarang").fill("password123");
   await page.getByLabel("Kata sandi baru").fill("SandiBaru2026");
   await page.getByRole("button", { name: "Ganti kata sandi" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Akun demo dipakai bersama" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Akun coba dipakai bersama" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Menu Debug" }).click();
+  await page.getByRole("button", { name: /^Menu akun/ }).click();
+  await page.getByRole("link", { name: "Debug" }).first().click();
   await page.waitForURL(/\/debug\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Menu Debug" })).toBeVisible();
   await expect(page.locator("dt", { hasText: "Versi aplikasi" }).locator("xpath=following-sibling::dd")).toHaveText(/\d+\.\d+\.\d+/);
-  await expect(page.locator("dt", { hasText: "Target" }).locator("xpath=following-sibling::dd")).toHaveText("Demo statis di peramban");
-  await expect(page.locator("dt", { hasText: "Data demo tersimpan" }).locator("xpath=following-sibling::dd")).toHaveText(/\d+ KB|MB/);
+  await expect(page.locator("dt", { hasText: "Target" }).locator("xpath=following-sibling::dd")).toHaveText("Statis di peramban");
+  await expect(page.locator("dt", { hasText: "Data contoh tersimpan" }).locator("xpath=following-sibling::dd")).toHaveText(/\d+ KB|MB/);
   await page.getByRole("button", { name: "Tes koneksi" }).click();
   await expect(page.getByRole("status").filter({ hasText: /Berhasil · \d+ ms/ })).toBeVisible();
   await expect(page.getByRole("list", { name: "Catatan kejadian" }).getByRole("listitem").first()).toBeVisible();

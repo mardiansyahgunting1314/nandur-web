@@ -12,7 +12,7 @@ test("demo statis: lahan diajukan, ditolak, diperbaiki, disetujui; petani meliha
   await page.waitForURL(/\/lahan\/$/);
   await page.getByRole("link", { name: /Tambah lahan/ }).first().click();
   await page.waitForURL(/\/lahan\/baru\/$/);
-  await expect(page.getByText("jangan unggah dokumen asli", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Gunakan berkas contoh", { exact: false }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Simpan dan ajukan" }).click();
   await expect(page.getByText("Beri nama lahan", { exact: false })).toBeVisible();

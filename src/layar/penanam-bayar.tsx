@@ -20,13 +20,13 @@ export async function layar(k: Konteks) {
   return (
     <div className="wadah py-8">
       <div className="mx-auto max-w-2xl">
-        <p className="eyebrow">Tanam · {inv.code}</p>
+        <p className="angka text-sm text-lumut">{inv.code}</p>
         <h1 className="mt-1 text-2xl">{inv.package.title}</h1>
         <div className="mt-6"><LangkahTanam kini={4} /></div>
         <div className="kartu mt-5 p-5 sm:p-6">
           <h2 className="text-xl">Bayar dana titipan</h2>
-          <p className="mt-3 rounded-md border border-kunyit-500 bg-kunyit-100 p-3 text-sm font-semibold text-daun-900">
-            Ini simulasi, tidak ada uang yang berpindah. Tombol di bawah hanya menandai pesanan Anda sebagai sudah dibayar.
+          <p className="mt-3 rounded-md border border-garis bg-kabut p-3 text-sm font-semibold text-daun-900">
+            Pembayaran simulasi, tidak ada uang yang berpindah. Tombol di bawah hanya menandai pesanan Anda sebagai sudah dibayar.
           </p>
           <dl className="mt-4 divide-y divide-garis border-y border-garis text-sm">
             <div className="flex justify-between gap-4 py-2.5"><dt className="text-lumut">Jumlah pohon</dt><dd className="angka font-semibold">{angka(inv.treeCount)} pohon</dd></div>

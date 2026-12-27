@@ -17,6 +17,7 @@ export async function layar(k: Konteks) {
   const email = (satu(sp.email) ?? "").slice(0, 200);
   return (
     <BingkaiMasuk
+      contoh={k.demo}
       judul="Tanam pohon, pantau dari mana saja."
       ajakan="Masuk untuk melihat pohon, tugas, atau pesanan Anda."
       kaki={

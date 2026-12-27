@@ -1,4 +1,3 @@
-import Link from "@/components/Taut";
 import { FormGantiSandi } from "@/components/FormGantiSandi";
 import { FormProfil } from "@/components/FormProfil";
 import { JudulHalaman } from "@/components/Keadaan";
@@ -40,7 +39,7 @@ export async function layar(k: Konteks) {
           <h2 id="j-sandi" className="text-xl">Ganti kata sandi</h2>
           <p className="mt-1 text-sm text-lumut">
             {user.demo
-              ? "Anda memakai akun demo bersama, jadi kata sandinya tidak bisa diganti."
+              ? "Anda memakai akun coba bersama, jadi kata sandinya tidak bisa diganti."
               : "Setelah diganti, perangkat lain yang masih masuk dengan akun ini akan diminta masuk lagi."}
           </p>
           <div className="mt-4">
@@ -48,11 +47,6 @@ export async function layar(k: Konteks) {
           </div>
         </section>
       </div>
-      {k.demo ? (
-        <p className="mt-8 text-sm text-lumut">
-          Mode demo: ada masalah saat mencoba? Buka <Link href="/debug" className="tautan">Menu Debug</Link> untuk melihat versi, tes koneksi, dan catatan kejadian.
-        </p>
-      ) : null}
     </div>
   );
 }

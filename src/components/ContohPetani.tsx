@@ -14,9 +14,9 @@ export function ContohPetani({ investasi }: { investasi: Investment[] }) {
   for (const i of investasi) if (i.status === "GROWING") paketPanen.set(i.package.id, i.package.title);
   return (
     <section aria-labelledby="j-contoh" className="mt-8 rounded-xl border border-kunyit-500 bg-kunyit-100 p-5">
-      <h2 id="j-contoh" className="text-lg">Demo: kirim contoh dari sini</h2>
+      <h2 id="j-contoh" className="text-lg">Kirim contoh dari sini</h2>
       <p className="mt-1 max-w-2xl text-sm text-tinta">
-        Aplikasi HP tidak tersambung ke demo di peramban ini. Sebagai gantinya, tombol di bawah membuat laporan kegiatan
+        Aplikasi HP belum tersambung ke versi pratinjau ini. Sebagai gantinya, tombol di bawah membuat laporan kegiatan
         atau catatan panen contoh, seolah dikirim dari kebun. Setelah itu ganti peran ke Admin untuk meninjaunya.
       </p>
       {aktif.length === 0 ? (
