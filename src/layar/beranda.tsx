@@ -56,34 +56,33 @@ export async function layar(k: Konteks) {
   ]);
 
   return (
-    <>
-      <section className="border-b border-garis">
-        <div className="wadah grid items-center gap-10 py-10 md:py-16 lg:grid-cols-[1fr_1.05fr]">
-          <div>
-            <p className="eyebrow">Nandur · bahasa Jawa: menanam</p>
-            <h1 className="mt-3 text-3xl md:text-4xl">Tanam pohon di lahan petani. Pantau tumbuhnya dari rumah.</h1>
-            <p className="mt-4 max-w-xl text-lg text-lumut">
-              Anda memilih jenis pohon dan lokasinya. Petani menanam dan melapor dari kebun. Saat panen terjual,
-              hasilnya dibagi antara Anda, petani, dan NANDUR.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/paket" className="tombol tombol-utama min-h-12 px-5">
-                Lihat paket tanam
+    <div data-latar="penuh" className="wadah space-y-6 py-6 md:space-y-8 md:py-10">
+      <section className="grid items-stretch gap-6 lg:grid-cols-[1fr_1.05fr]">
+        <div className="kaca-tebal buram flex flex-col justify-center p-6 sm:p-10">
+          <p className="eyebrow">Nandur · bahasa Jawa: menanam</p>
+          <h1 className="mt-3 text-3xl md:text-4xl">Tanam pohon di lahan petani. Pantau tumbuhnya dari rumah.</h1>
+          <p className="mt-4 max-w-xl text-lg text-lumut">
+            Anda memilih jenis pohon dan lokasinya. Petani menanam dan melapor dari kebun. Saat panen terjual,
+            hasilnya dibagi antara Anda, petani, dan NANDUR.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/paket" className="tombol tombol-utama min-h-[52px] px-6">
+              Lihat paket tanam
+            </Link>
+            {user ? (
+              <Link href={berandaPeran(user.role)} className="tombol tombol-kedua min-h-[52px] px-6">
+                Buka ringkasan saya
               </Link>
-              {user ? (
-                <Link href={berandaPeran(user.role)} className="tombol tombol-kedua min-h-12 px-5">
-                  Buka ringkasan saya
-                </Link>
-              ) : (
-                <a href="#cara-kerja" className="tombol tombol-kedua min-h-12 px-5">
-                  Cara kerjanya
-                </a>
-              )}
-            </div>
-            <p className="mt-5 max-w-xl border-l-4 border-kunyit-500 pl-3 text-sm text-tinta">
-              Masih tahap uji: pembayaran berupa simulasi, tidak ada uang yang berpindah. Proyeksi hasil tidak dijamin.
-            </p>
+            ) : (
+              <a href="#cara-kerja" className="tombol tombol-kedua min-h-[52px] px-6">
+                Cara kerjanya
+              </a>
+            )}
           </div>
+          <p className="mt-5 max-w-xl border-l-4 border-kunyit-500 pl-3 text-sm text-tinta">
+            Masih tahap uji: pembayaran berupa simulasi, tidak ada uang yang berpindah. Proyeksi hasil tidak dijamin.
+          </p>
+        </div>
           {jenis.ok && jenis.data.length > 0 ? (
             <ProfilKetinggian jenis={jenis.data} />
           ) : (
@@ -94,11 +93,10 @@ export async function layar(k: Konteks) {
               </p>
             </div>
           )}
-        </div>
       </section>
 
-      <section aria-labelledby="judul-angka" className="border-b border-garis bg-putih">
-        <div className="wadah py-6">
+      <section aria-labelledby="judul-angka" className="kaca-gelap">
+        <div className="p-5 sm:px-8">
           <h2 id="judul-angka" className="sr-only">
             Angka NANDUR saat ini
           </h2>
@@ -110,24 +108,24 @@ export async function layar(k: Konteks) {
                 ["Luas lahan", `${angka(statistik.data.hectares, 1)} ha`],
                 ["Provinsi", angka(statistik.data.provinces)],
               ].map(([nama, nilai]) => (
-                <div key={nama} className="border-l-2 border-daun-500 pl-3">
-                  <dt className="text-xs font-semibold text-lumut">{nama}</dt>
-                  <dd className="angka font-display text-2xl font-semibold text-daun-900">{nilai}</dd>
+                <div key={nama} className="border-l-2 border-kunyit-500 pl-3">
+                  <dt className="text-xs font-semibold text-daun-100">{nama}</dt>
+                  <dd className="angka font-display text-2xl font-semibold text-putih">{nilai}</dd>
                 </div>
               ))}
             </dl>
           ) : (
-            <p className="text-sm text-lumut">Angka terkini belum bisa dimuat.</p>
+            <p className="text-sm text-daun-100">Angka terkini belum bisa dimuat.</p>
           )}
           {statistik.ok && k.demo ? (
-            <p className="mt-4 text-sm text-lumut">Mode demo: angka ini, juga paket dan petani di bawah, adalah data contoh.</p>
+            <p className="mt-4 text-sm text-daun-100">Mode demo: angka ini, juga paket dan petani di bawah, adalah data contoh.</p>
           ) : null}
         </div>
       </section>
 
-      <section id="cara-kerja" className="wadah scroll-mt-6 py-12 md:py-16">
-        <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr]">
-          <div>
+      <section id="cara-kerja" className="scroll-mt-24">
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+          <div className="kaca-tebal p-6 sm:p-8">
             <p className="eyebrow">Cara kerja</p>
             <h2 className="mt-1 text-2xl">Tiga hal yang Anda lakukan</h2>
             <ol className="mt-6">
@@ -149,7 +147,7 @@ export async function layar(k: Konteks) {
             </ol>
           </div>
 
-          <aside aria-labelledby="judul-dana" className="self-start rounded-xl bg-daun-900 p-6 text-putih">
+          <aside aria-labelledby="judul-dana" className="self-start kaca-gelap p-6">
             <h2 id="judul-dana" className="text-xl text-putih">
               Ke mana uang Anda pergi
             </h2>
@@ -178,8 +176,8 @@ export async function layar(k: Konteks) {
         </div>
       </section>
 
-      <section aria-labelledby="judul-paket" className="border-y border-garis bg-putih">
-        <div className="wadah py-12">
+      <section aria-labelledby="judul-paket" className="kaca-tebal">
+        <div className="p-6 sm:p-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="eyebrow">Paket tanam</p>
@@ -210,7 +208,7 @@ export async function layar(k: Konteks) {
       </section>
 
       {!user ? (
-        <section aria-labelledby="judul-peran" className="wadah py-12 md:py-16">
+        <section aria-labelledby="judul-peran" className="kaca-tebal p-6 sm:p-8">
           <p className="eyebrow">Mulai</p>
           <h2 id="judul-peran" className="mt-1 text-2xl">
             Anda yang mana?
@@ -228,6 +226,6 @@ export async function layar(k: Konteks) {
           </ul>
         </section>
       ) : null}
-    </>
+    </div>
   );
 }

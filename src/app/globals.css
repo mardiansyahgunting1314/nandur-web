@@ -38,10 +38,26 @@
   --text-4xl: 3.5rem;
   --text-4xl--line-height: 1.02;
 
-  --radius-sm: 6px;
-  --radius-md: 6px;
-  --radius-lg: 12px;
-  --radius-xl: 12px;
+  /* Sudut: 14 px untuk isian dan tombol, 22 px untuk kartu. */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+}
+
+/* Kaca (docs/DESAIN.md, "Kaca"). Angka di bawah dibaca oleh tests/unit/kontras.test.ts,
+   yang menghitung kontras teks terhadap bagian latar paling buruk di belakang kaca. */
+:root {
+  --kaca-isi: 0.72;
+  --kaca-tebal-isi: 0.9;
+  --kaca-gelap-isi: 0.78;
+  /* Selubung kabut di atas latar pada layar kerja (versi tenang). */
+  --selubung: 0.72;
+  --kaca-buram: 20px;
+  --kaca-tepi: rgb(255 255 255 / 0.7);
+  --kaca-bayang: 0 12px 32px rgb(18 55 42 / 0.14);
+  /* Teks lepas (di luar kartu) pada layar kerja: lebih gelap daripada lumut supaya tetap terbaca di atas bukit. */
+  --teks-lepas: #2f3d36;
 }
 
 @layer base {
@@ -50,7 +66,7 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: var(--color-kabut);
+    background: #dbeae1;
     color: var(--color-tinta);
     font-family: var(--font-sans);
     font-size: var(--text-base);
@@ -79,6 +95,14 @@
   dialog::backdrop {
     background: rgb(18 55 42 / 0.55);
   }
+  dialog {
+    background: rgb(255 255 255 / var(--kaca-tebal-isi));
+    border: 1px solid var(--kaca-tepi);
+    border-radius: 22px;
+    box-shadow: var(--kaca-bayang), inset 0 1px 0 rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
 }
 
 @layer components {
@@ -102,31 +126,36 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 44px;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
+    min-height: 48px;
+    padding: 0.5rem 1.125rem;
+    border-radius: 14px;
     border: 1px solid transparent;
     font-weight: 600;
     font-size: var(--text-sm);
     line-height: 1.2;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 120ms, border-color 120ms, color 120ms;
+    transition: background-color 120ms, border-color 120ms, color 120ms, transform 80ms;
+  }
+  .tombol:active:not(:disabled) {
+    transform: scale(0.98);
   }
   .tombol:disabled,
   .tombol[aria-disabled="true"] {
     cursor: not-allowed;
     opacity: 0.55;
   }
+  /* Tombol utama tetap padat, bukan kaca, supaya jelas mana yang ditekan. */
   .tombol-utama {
     background: var(--color-daun-700);
     color: #fff;
+    box-shadow: 0 6px 16px rgb(18 55 42 / 0.22);
   }
   .tombol-utama:hover:not(:disabled) {
     background: var(--color-daun-900);
   }
   .tombol-kedua {
-    background: #fff;
+    background: rgb(255 255 255 / var(--kaca-tebal-isi));
     color: var(--color-daun-900);
     border-color: var(--color-daun-700);
   }
@@ -134,7 +163,7 @@
     background: var(--color-daun-100);
   }
   .tombol-bahaya {
-    background: #fff;
+    background: rgb(255 255 255 / var(--kaca-tebal-isi));
     color: var(--color-bahaya);
     border-color: var(--color-bahaya);
   }
@@ -161,11 +190,11 @@
   .isian {
     display: block;
     width: 100%;
-    min-height: 44px;
-    padding: 0.5rem 0.75rem;
-    border-radius: 6px;
-    border: 1px solid #8a9a90;
-    background: #fff;
+    min-height: 48px;
+    padding: 0.5rem 0.875rem;
+    border-radius: 14px;
+    border: 1.5px solid var(--color-lumut);
+    background: rgb(255 255 255 / 0.94);
     color: var(--color-tinta);
     font-size: var(--text-sm);
   }
@@ -188,10 +217,50 @@
     color: var(--color-lumut);
     margin-top: 0.25rem;
   }
-  .kartu {
-    background: #fff;
-    border: 1px solid var(--color-garis);
-    border-radius: 12px;
+  /* Kartu = kaca tanpa buram sungguhan (ringan untuk daftar panjang dan HP murah). */
+  .kartu,
+  .kaca {
+    background: rgb(255 255 255 / var(--kaca-isi));
+    border: 1px solid var(--kaca-tepi);
+    border-radius: 22px;
+    box-shadow: var(--kaca-bayang), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  }
+  .kaca-tebal {
+    background: rgb(255 255 255 / var(--kaca-tebal-isi));
+    border: 1px solid var(--kaca-tepi);
+    border-radius: 22px;
+    box-shadow: var(--kaca-bayang), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  }
+  .kaca-gelap {
+    background: rgb(18 55 42 / var(--kaca-gelap-isi));
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 22px;
+    box-shadow: var(--kaca-bayang);
+    color: #fff;
+  }
+  .kaca-gelap :where(h1, h2, h3) {
+    color: #fff;
+  }
+  /* Buram sungguhan: hanya bilah navigasi, dialog, dan panel masuk. */
+  .buram {
+    -webkit-backdrop-filter: blur(var(--kaca-buram)) saturate(1.15);
+    backdrop-filter: blur(var(--kaca-buram)) saturate(1.15);
+  }
+  /* Teks lepas di luar kartu digelapkan; di dalam permukaan kaca kembali ke warna token. */
+  main :where(.text-lumut, .eyebrow) {
+    color: var(--teks-lepas);
+  }
+  main :where(.kartu, .kaca, .kaca-tebal, dialog) :where(.text-lumut, .eyebrow) {
+    color: var(--color-lumut);
+  }
+  main :where(.tautan) {
+    color: var(--color-daun-900);
+  }
+  main :where(.kartu, .kaca, .kaca-tebal, dialog) :where(.tautan) {
+    color: var(--color-daun-700);
+  }
+  main :where(.kaca-gelap) :where(.text-lumut, .eyebrow, .tautan) {
+    color: var(--color-daun-100);
   }
   .eyebrow {
     font-size: var(--text-xs);
@@ -227,9 +296,101 @@
     border-bottom: 0;
   }
   .rangka {
-    background: #e4eae5;
-    border-radius: 6px;
+    background: rgb(255 255 255 / 0.6);
+    border-radius: 14px;
     animation: denyut 1.4s ease-in-out infinite;
+  }
+}
+
+/* Latar "Kebun pagi": diam saat digulir. Versi penuh untuk beranda dan layar masuk; versi tenang
+   (berselubung kabut) untuk layar kerja. Layar memilih versi penuh dengan elemen [data-latar="penuh"]. */
+.latar-kebun {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 82% 10%, rgb(227 169 43 / 0.72) 0, rgb(238 205 120 / 0.5) 14%, rgb(243 232 190 / 0.28) 30%, transparent 48%),
+    linear-gradient(180deg, #d3e7de 0%, #e6eedd 46%, #f1efd9 100%);
+}
+.latar-kebun svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: min(58vh, 560px);
+}
+.latar-selubung {
+  position: absolute;
+  inset: 0;
+  background: rgb(243 246 242 / var(--selubung));
+}
+body:has([data-latar="penuh"]) .latar-selubung {
+  opacity: 0;
+}
+/* Pada versi penuh, kartu lebih pekat karena latarnya tidak berselubung. */
+body:has([data-latar="penuh"]) :where(.kartu, .kaca) {
+  background: rgb(255 255 255 / var(--kaca-tebal-isi));
+}
+
+/* Satu momen gerak, hanya di layar masuk: panel naik pelan dan tunas tumbuh. */
+@keyframes panel-naik {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tunas-tumbuh {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.panel-naik {
+  animation: panel-naik 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.tunas-tumbuh {
+  transform-origin: 50% 100%;
+  transform-box: fill-box;
+  animation: tunas-tumbuh 900ms 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Cadangan padat: pengguna meminta kurangi transparansi atau kontras tinggi. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --kaca-isi: 1;
+    --kaca-tebal-isi: 1;
+    --kaca-gelap-isi: 1;
+    --selubung: 0.92;
+    --kaca-tepi: var(--color-garis);
+  }
+  .buram,
+  dialog {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  body:has([data-latar="penuh"]) .latar-selubung {
+    opacity: 1;
+  }
+}
+/* Cadangan padat: peramban tanpa backdrop-filter. Permukaan yang mengandalkan buram dibuat padat. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .buram {
+    --kaca-isi: 1;
+    --kaca-tebal-isi: 1;
+    --kaca-gelap-isi: 0.97;
+  }
+  dialog {
+    background: #fff;
   }
 }
 
@@ -264,9 +425,23 @@
 /* Leaflet: samakan dengan sistem desain */
 .leaflet-container {
   font-family: var(--font-sans);
-  border-radius: 12px;
+  border-radius: 18px;
   background: var(--color-daun-100);
 }
 .leaflet-container a {
   color: var(--color-daun-700);
+}
+
+/* Layar masuk, daftar, dan lupa kata sandi: hanya panel di atas kebun, tanpa bilah navigasi dan kaki. */
+body:has([data-tanpa-bilah]) > header .bilah-utama,
+body:has([data-tanpa-bilah]) > footer {
+  display: none;
+}
+/* Layar kerja: bukit saja, tanpa pohon, supaya tidak ada teks yang jatuh di atas pohon. */
+body:not(:has([data-latar="penuh"])) .latar-kebun .pohon {
+  display: none;
+}
+.logo-tumbuh {
+  transform-origin: 0 100%;
+  animation: tunas-tumbuh 700ms 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }

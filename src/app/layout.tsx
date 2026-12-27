@@ -3,6 +3,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/bricolage-grotesque";
 import "./globals.css";
 import { KakiSitus } from "@/components/KakiSitus";
+import { LatarKebun } from "@/components/LatarKebun";
 import { KepalaSitus } from "@/components/KepalaSitus";
 
 const situs = process.env.NANDUR_SITE_URL;
@@ -21,12 +22,13 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#12372A", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#d3e7de", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
+        <LatarKebun />
         <KepalaSitus />
         <main id="isi" className="flex-1">
           {children}

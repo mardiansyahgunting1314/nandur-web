@@ -41,7 +41,7 @@ export function DialogKonfirmasi({
       onCancel={(e) => {
         if (sibuk) e.preventDefault();
       }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-garis bg-putih p-0 text-tinta"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] p-0 text-tinta"
     >
       <div className="p-5 sm:p-6">
         <h2 id={id} className="text-xl">

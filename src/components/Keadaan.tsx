@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 /** Keadaan kosong: apa yang belum ada dan langkah berikutnya. */
 export function Kosong({ judul, children, aksi }: { judul: string; children?: ReactNode; aksi?: { href: string; teks: string } }) {
   return (
-    <div className="rounded-xl border border-dashed border-[#8a9a90] bg-putih px-6 py-10 text-center">
+    <div className="kartu border-dashed !border-lumut px-6 py-10 text-center">
       <svg aria-hidden viewBox="0 0 48 48" className="mx-auto h-10 w-10">
         <path d="M24 44V24" stroke="#55655C" strokeWidth="2.5" strokeLinecap="round" />
         <path d="M24 26C24 16 30 10 40 10C40 20 34 26 24 26Z" fill="#DCEBE2" stroke="#2F8560" strokeWidth="2" />
@@ -68,12 +68,12 @@ export function Rangka({ baris = 3 }: { baris?: number }) {
   );
 }
 
-export function JudulHalaman({ eyebrow, judul, children, aksi }: { eyebrow?: string; judul: string; children?: ReactNode; aksi?: ReactNode }) {
+/** `eyebrow` tidak lagi ditampilkan: label kecil di atas judul hanya mengulang menu. */
+export function JudulHalaman({ judul, children, aksi }: { eyebrow?: string; judul: string; children?: ReactNode; aksi?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h1 className="mt-1 text-2xl">{judul}</h1>
+        <h1 className="text-2xl">{judul}</h1>
         {children ? <div className="mt-2 max-w-2xl text-lumut">{children}</div> : null}
       </div>
       {aksi}

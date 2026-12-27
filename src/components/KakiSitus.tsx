@@ -3,7 +3,7 @@ import { Logo } from "./Logo";
 
 export function KakiSitus() {
   return (
-    <footer className="mt-16 border-t border-garis bg-putih">
+    <footer className="mt-16 border-t border-putih/70 bg-putih/90">
       <div className="wadah grid gap-8 py-10 md:grid-cols-[1.2fr_1fr_1.6fr]">
         <div>
           <Logo tinggi={28} />

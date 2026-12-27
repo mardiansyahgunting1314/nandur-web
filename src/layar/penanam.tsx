@@ -22,14 +22,15 @@ export async function layar(k: Konteks) {
         judul={`Halo, ${user.name}`}
         aksi={<Link href="/paket" className="tombol tombol-utama">Tanam pohon lagi</Link>}
       >
-        Kebun Anda dalam satu halaman: dana, pohon, dan kabar terbaru dari petani.
+        Kebun Anda dalam satu halaman: dana, pohon, dan kabar terbaru dari petani. Ingin tahu cara pohon dirawat? Baca{" "}
+        <Link href="/panduan" className="tautan">panduan perawatan</Link>.
       </JudulHalaman>
 
       <section aria-label="Angka portofolio" className="mt-6">
         {!porto.ok ? (
           <Gagal pesan={porto.galat.message} ulang="/penanam" />
         ) : (
-          <dl className="kartu grid grid-cols-2 divide-garis md:grid-cols-5 md:divide-x">
+          <dl className="kaca-gelap grid grid-cols-2 divide-putih/15 md:grid-cols-5 md:divide-x">
             {[
               ["Total ditanamkan", rupiah(porto.data.totalInvested)],
               ["Dana titipan tersisa", rupiah(porto.data.escrowBalance)],
@@ -37,9 +38,9 @@ export async function layar(k: Konteks) {
               ["Pohon aktif", `${angka(porto.data.activeTrees)} pohon`],
               ["Investasi berjalan", angka(porto.data.activeInvestments)],
             ].map(([k, v]) => (
-              <div key={k} className="border-b border-garis p-4 md:border-b-0">
-                <dt className="text-xs font-semibold text-lumut">{k}</dt>
-                <dd className="angka mt-1 font-display text-xl font-semibold text-daun-900">{v}</dd>
+              <div key={k} className="border-b border-putih/15 p-4 md:border-b-0">
+                <dt className="text-xs font-semibold text-daun-100">{k}</dt>
+                <dd className="angka mt-1 font-display text-xl font-semibold text-putih">{v}</dd>
               </div>
             ))}
           </dl>
