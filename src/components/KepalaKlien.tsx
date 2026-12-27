@@ -71,7 +71,7 @@ export function PitaDemo({ peranKini }: { peranKini: Role | null }) {
   const pil = "inline-flex min-h-8 items-center rounded-full border px-3 font-semibold";
   return (
     <div className="border-b border-putih/70 bg-kunyit-100 text-daun-900">
-      <div className="wadah flex items-center gap-2 overflow-x-auto whitespace-nowrap py-1 text-xs" role="region" aria-label="Mode demo" tabIndex={-1}>
+      <div className="wadah relative flex items-center gap-2 overflow-x-auto whitespace-nowrap py-1 text-xs" role="region" aria-label="Mode demo" tabIndex={-1}>
         <span className="rounded-full bg-kunyit-500 px-2.5 py-1 font-bold">Demo</span>
         <span className="mr-1">{STATIS ? "Data contoh di peramban ini, hanya Anda yang melihat." : "Data fiktif."}</span>
         {peranKini ? (

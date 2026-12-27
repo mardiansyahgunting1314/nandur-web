@@ -12,7 +12,6 @@ export async function layar(k: Konteks) {
   return (
     <BingkaiMasuk
       judul="Lupa kata sandi"
-      ajakan="Tiga langkah: email, kode, lalu kata sandi baru."
       kaki={
         <>
           Sudah ingat?{" "}

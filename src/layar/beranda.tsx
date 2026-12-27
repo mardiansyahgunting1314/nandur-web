@@ -57,10 +57,9 @@ export async function layar(k: Konteks) {
 
   return (
     <div data-latar="penuh" className="wadah space-y-6 py-6 md:space-y-8 md:py-10">
-      <section className="grid items-stretch gap-6 lg:grid-cols-[1fr_1.05fr]">
+      <section className="grid items-start gap-6 lg:grid-cols-[1fr_1.05fr]">
         <div className="kaca-tebal buram flex flex-col justify-center p-6 sm:p-10">
-          <p className="eyebrow">Nandur · bahasa Jawa: menanam</p>
-          <h1 className="mt-3 text-3xl md:text-4xl">Tanam pohon di lahan petani. Pantau tumbuhnya dari rumah.</h1>
+          <h1 className="text-3xl md:text-4xl">Tanam pohon di lahan petani. Pantau tumbuhnya dari rumah.</h1>
           <p className="mt-4 max-w-xl text-lg text-lumut">
             Anda memilih jenis pohon dan lokasinya. Petani menanam dan melapor dari kebun. Saat panen terjual,
             hasilnya dibagi antara Anda, petani, dan NANDUR.

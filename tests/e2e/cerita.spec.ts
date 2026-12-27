@@ -57,8 +57,14 @@ test("cerita demo: tanam, lapor, cairkan, pantau, jual, bagi hasil", async ({ pa
   expect(kode).toMatch(/^NDR-/);
 
   // Token tidak pernah berada di tempat yang bisa dibaca JavaScript.
-  const bocor = await page.evaluate(() => ({ ls: Object.keys(localStorage).length + Object.keys(sessionStorage).length, cookie: document.cookie }));
-  expect(bocor.ls).toBe(0);
+  // Satu-satunya simpanan yang boleh ada: catatan kejadian untuk menu Debug (cara, alamat, status, lama jawaban).
+  const bocor = await page.evaluate(() => ({
+    kunci: [...Object.keys(localStorage), ...Object.keys(sessionStorage)],
+    isi: JSON.stringify({ ...localStorage, ...sessionStorage }),
+    cookie: document.cookie,
+  }));
+  expect(bocor.kunci.filter((k) => k !== "nandur:catatan")).toEqual([]);
+  expect(bocor.isi).not.toMatch(/eyJ[A-Za-z0-9_-]{10,}|accessToken|refreshToken|password123/);
   expect(bocor.cookie).not.toContain("nandur_");
 
   // 2. Petani melapor penanaman (aplikasi mobile; di sini lewat API)

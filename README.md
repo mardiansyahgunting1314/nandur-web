@@ -14,13 +14,19 @@ Web ini hanya antarmuka. Semua data dan semua hitungan uang berasal dari [NANDUR
 
 | Peran | Layar |
 |---|---|
-| Tamu | Beranda, paket tanam dan saringannya, detail paket, katalog jenis pohon, pasar hasil panen, masuk, daftar |
-| Penanam | Ringkasan, alur Tanam (atur, periksa biaya, setuju, bayar simulasi), detail investasi (Lingkar Tahun, peta pohon, laporan, buku dana), detail pohon |
-| Pembeli | Pasar, memesan hasil panen, pesanan saya |
+| Tamu | Beranda, paket tanam dan saringannya, detail paket, katalog jenis pohon, pasar hasil panen, panduan perawatan, masuk, daftar (2 langkah), lupa kata sandi (3 langkah) |
+| Penanam | Ringkasan, alur Tanam (atur, periksa biaya, setuju, bayar simulasi), detail investasi (Lingkar Tahun, peta pohon, laporan, buku dana), detail pohon, Lahan saya (ajukan, lihat status, perbaiki bila ditolak) |
+| Pembeli | Pasar, memesan hasil panen, pesanan saya, permintaan pasokan (buat dan tutup) |
 | Admin | Ringkasan antrean, tinjauan laporan, investasi dan pencairan dana, pemeriksaan petani, pemeriksaan lahan, pesanan, buku dana |
-| Petani | Ringkasan singkat dan pesanan masuk. Tugas dan laporan dikerjakan dari aplikasi mobile |
+| Petani | Ringkasan singkat, pesanan masuk, verifikasi akun, Lahan saya, dan permintaan pembeli. Tugas dan laporan dikerjakan dari aplikasi mobile |
+| Semua yang masuk | Akun: ubah nama dan nomor HP, ganti kata sandi |
+| Mode demo | Menu Debug (`/debug`): versi, target, tes koneksi, catatan kejadian tanpa isi formulir, salin info |
 
 Tangkapan layar ada di [docs/screenshots](docs/screenshots).
+
+## Tampilan
+
+Desainnya memakai permukaan kaca di atas latar "Kebun pagi" (SVG buatan sendiri): penuh di beranda dan halaman masuk, tenang di layar kerja. Rinciannya ada di [docs/DESAIN.md](docs/DESAIN.md). Bila peramban meminta transparansi dikurangi, kontras ditambah, atau tidak mendukung `backdrop-filter`, permukaan menjadi padat. Kontras teks diperiksa oleh `tests/unit/kontras.test.ts`.
 
 ## Menjalankan di komputer sendiri
 
@@ -67,11 +73,11 @@ Bedanya dengan aplikasi sungguhan:
 |---|---|---|
 | Data | NANDUR API | Data contoh fiktif di peramban Anda (`localStorage`). Orang lain tidak melihat perubahan Anda. Tombol **Mulai ulang demo** mengembalikannya ke awal |
 | Masuk | Sesi sungguhan: token di cookie httpOnly, penjaga peran di server | Bukan autentikasi sungguhan. Hanya akun contoh; penjagaan peran hanya di peramban |
-| Pendaftaran | Ada | Dimatikan, supaya tidak ada yang mengisi data pribadi asli |
+| Pendaftaran dan lupa kata sandi | Ada. Kode atur ulang dikirim lewat email; pada API mode demo kodenya ditampilkan di layar | Berjalan di peramban saja: akun tersimpan di `localStorage` (kata sandi tidak disimpan apa adanya) dan kode ditampilkan di layar. Layar mengingatkan agar tidak memakai data asli |
 | Laporan dan panen petani | Dikirim dari aplikasi HP | Tombol **Kirim laporan contoh** dan **Catat panen contoh** di halaman Petani |
 | Alamat halaman rinci | `/paket/<id>` | `/paket/detail/?id=<id>` (id dibuat saat berjalan, jadi tidak bisa dijadikan berkas lebih dulu). Alamat gaya lama dialihkan lewat `404.html` |
 | Jaringan | Peramban hanya bicara dengan web ini | Tidak ada panggilan API sama sekali; hanya ubin peta OpenStreetMap |
-| Belum ada | | Notifikasi, unggah berkas, dan keamanan sesi (cookie, CSRF, rotasi token) tidak berlaku di sini |
+| Batasan | | Berkas unggahan paling besar 300 KB dan hanya tersimpan di peramban. Keamanan sesi (cookie, CSRF, rotasi token) tidak berlaku di sini. Data demo versi lama diganti data contoh baru secara otomatis |
 
 Mencoba demo statis di komputer sendiri:
 
@@ -174,10 +180,7 @@ docker run -p 3000:3000 -e NANDUR_API_URL=https://alamat-api/v1 nandur-web
 
 Layar berikut ada di rancangan tetapi belum dibuat, dan sengaja tidak dimunculkan di navigasi:
 
-- Penanam: lahan saya (mengajukan lahan sendiri), panduan pemeliharaan.
-- Pembeli: permintaan pasokan.
 - Admin: membuat dan menerbitkan paket tanam, membuat tugas, daftar pengguna selain petani.
-- Petani: pengajuan verifikasi dan lahan dari web (tersedia di aplikasi mobile).
-- Halaman akun (ubah nama dan nomor HP) dan halaman notifikasi tersendiri.
+- Halaman notifikasi tersendiri.
 
 Batasan lain: total pesanan pasar baru terlihat setelah pesanan dibuat karena API belum menyediakan simulasi harga pesanan; tahap pencairan yang sudah dicairkan diketahui dari jawaban server, bukan dari daftar.

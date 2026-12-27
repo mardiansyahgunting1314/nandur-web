@@ -52,10 +52,10 @@ export function KepalaTampil({ user, memuat = false }: { user: User | null; memu
       {STATIS || user?.demo ? <PitaDemo peranKini={user?.demo ? user.role : null} /> : null}
       <div className="bilah-utama wadah pt-3">
       <div className="kaca-gelap buram flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 sm:px-5">
-        <Link href="/" aria-label="NANDUR, ke beranda" className="mr-auto flex min-h-11 items-center rounded-md sm:mr-0">
+        <Link href="/" aria-label="NANDUR, ke beranda" className="flex min-h-11 items-center rounded-md">
           <Logo ragam="gelap" tinggi={30} />
         </Link>
-        <div className="order-2 flex items-center gap-2 sm:order-3 sm:ml-auto">
+        <div className="order-2 ml-auto flex items-center gap-2 sm:order-3">
           {memuat ? null : user ? (
             <>
               <Link
@@ -63,8 +63,11 @@ export function KepalaTampil({ user, memuat = false }: { user: User | null; memu
                 aria-label={`Akun saya: ${user.name}, ${label("role", user.role)}`}
                 className="flex min-h-11 max-w-[9.5rem] flex-col justify-center rounded-md px-2 text-right text-xs leading-tight hover:bg-putih/10 sm:max-w-[14rem]"
               >
-                <span className="block truncate font-semibold underline decoration-putih/50 underline-offset-2">{user.name}</span>
-                <span className="block truncate text-daun-100">{label("role", user.role)}</span>
+                <span className="block truncate font-semibold underline decoration-putih/50 underline-offset-2">
+                  <span className="sm:hidden">Akun</span>
+                  <span className="hidden sm:inline">{user.name}</span>
+                </span>
+                <span className="hidden truncate text-daun-100 sm:block">{label("role", user.role)}</span>
               </Link>
               <TombolKeluar />
             </>

@@ -15,7 +15,6 @@ export async function layar(k: Konteks) {
   return (
     <BingkaiMasuk
       judul="Buat akun NANDUR"
-      ajakan="Dua langkah singkat. Anda bisa langsung mencoba setelahnya."
       kaki={
         <>
           Sudah punya akun?{" "}
