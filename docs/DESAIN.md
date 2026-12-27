@@ -1,7 +1,10 @@
 # Sistem Desain NANDUR
 
 ## Gagasan: Lingkar Tahun
-Pohon mencatat umurnya dalam cincin. NANDUR memakai cincin yang sama untuk kemajuan investasi: satu cincin per tahap (Dana, Tanam, Tumbuh, Panen, Hasil). Cincin yang sudah dilalui terisi, yang berjalan terisi sebagian, sisanya garis tipis. Cincin sedikit tak beraturan seperti kayu asli. Muncul sebagai logo, penanda status di kartu, dan gambar besar di detail investasi. Jangan dipakai sebagai hiasan di tempat lain.
+Pohon mencatat umurnya dalam cincin. NANDUR memakai cincin yang sama untuk kemajuan investasi: satu cincin per tahap (Dana, Tanam, Tumbuh, Panen, Hasil). Cincin yang sudah dilalui terisi, yang berjalan terisi sebagian, sisanya garis tipis. Cincin sedikit tak beraturan seperti kayu asli. Muncul sebagai penanda status di kartu dan gambar besar di detail investasi. Jangan dipakai sebagai hiasan di tempat lain.
+
+## Logo
+"Nandur" berarti menanam. Logonya tunas yang baru ditanam, dengan setengah lingkar tahun di bawahnya sebagai tanah dan akar. Berkas sumber ada di `nandur-api/docs/logo/`, dibuat oleh `logo.py`. Pakai `logo.svg` di latar terang, `logo-terbalik.svg` di latar daun-900, `mark-satu-warna.svg` untuk cetak satu warna. Jangan mengubah warna, memiringkan, atau memberi bayangan.
 
 ## Warna
 | Token | Hex | Guna |
