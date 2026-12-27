@@ -63,7 +63,7 @@ export function Peta({ titik, tinggi = 360, label, zoomTunggal = 13 }: { titik: 
 
   if (gagal) {
     return (
-      <div role="alert" className="rounded-xl border border-garis bg-putih p-5 text-sm text-lumut" style={{ minHeight: 120 }}>
+      <div role="alert" className="kartu p-5 text-sm text-lumut" style={{ minHeight: 120 }}>
         Peta tidak bisa dimuat. Lokasi tetap bisa dibaca pada daftar di bawah.
       </div>
     );

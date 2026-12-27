@@ -1,0 +1,60 @@
+import { expect, type Page } from "@playwright/test";
+
+// Alat bersama untuk tes pada build statis (lihat juga cerita.spec.ts).
+export const ASAL = process.env.E2E_STATIS_ASAL as string;
+export const AWALAN = process.env.E2E_STATIS_AWALAN as string;
+export const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+
+export const alamat = (jalur: string) => `${AWALAN}${jalur}`;
+
+export type Catatan = { keluar: string[]; galatKonsol: string[]; tidakAda: string[] };
+
+/** Pasang pengawas: permintaan ke luar situs statis, galat konsol, dan jawaban 4xx/5xx. */
+export async function awasi(page: Page): Promise<Catatan> {
+  const c: Catatan = { keluar: [], galatKonsol: [], tidakAda: [] };
+  await page.route("https://tile.openstreetmap.org/**", (r) => r.fulfill({ status: 200, contentType: "image/png", body: PNG }));
+  page.on("request", (req) => {
+    const u = new URL(req.url());
+    if (u.protocol === "data:" || u.protocol === "blob:") return;
+    if (u.origin === ASAL && u.pathname.startsWith(`${AWALAN}/`) && !u.pathname.includes("/api/") && !u.pathname.includes("/v1/")) return;
+    if (u.hostname === "tile.openstreetmap.org") return;
+    c.keluar.push(req.url());
+  });
+  page.on("response", (res) => {
+    if (res.status() >= 400) c.tidakAda.push(`${res.status()} ${res.url()}`);
+  });
+  page.on("console", (m) => {
+    if (m.type() === "error") c.galatKonsol.push(m.text());
+  });
+  page.on("pageerror", (e) => c.galatKonsol.push(String(e)));
+  return c;
+}
+
+export function pastikanBersih(c: Catatan) {
+  expect(c.keluar, "tidak boleh ada permintaan ke luar situs statis").toEqual([]);
+  expect(c.tidakAda, "tidak boleh ada jawaban 404").toEqual([]);
+  expect(c.galatKonsol, "tidak boleh ada galat di konsol").toEqual([]);
+}
+
+export async function masukDemo(page: Page) {
+  await page.goto(alamat("/masuk/"));
+  await page.getByRole("button", { name: "Masuk dengan akun demo" }).click();
+  await page.waitForURL(`**${AWALAN}/penanam/`);
+}
+
+export async function gantiPeran(page: Page, peran: "Penanam" | "Petani" | "Pembeli" | "Admin") {
+  const beranda = { Penanam: "/penanam/", Petani: "/petani/", Pembeli: "/pembeli/pesanan/", Admin: "/admin/" }[peran];
+  const tombol = page.getByRole("group", { name: "Ganti peran" }).getByRole("button", { name: peran, exact: true });
+  await tombol.click();
+  await page.waitForURL(`**${AWALAN}${beranda}`);
+  await expect(tombol).toHaveAttribute("aria-pressed", "true");
+}
+
+export async function tegaskan(page: Page, teksYa: string | RegExp) {
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: teksYa }).click();
+  await expect(dialog).toBeHidden();
+}
+
+export const menu = (page: Page, nama: string) => page.getByRole("navigation", { name: "Utama" }).getByRole("link", { name: nama, exact: true });

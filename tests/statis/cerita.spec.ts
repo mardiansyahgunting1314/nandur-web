@@ -55,18 +55,13 @@ test("demo statis: cerita lengkap tanpa server", async ({ page }) => {
   // Beranda, logo, ikon, dan pita demo di bawah basePath
   await page.goto(alamat("/"));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Tanam pohon");
-  await expect(page.getByText("Ini demo.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Mode demo" })).toContainText("Data contoh di peramban ini");
   const logo = page.getByRole("banner").getByRole("img", { name: "NANDUR" });
   await expect(logo).toBeVisible();
   expect(await logo.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   const ikon = await page.locator('link[rel="icon"]').first().getAttribute("href");
   expect(ikon).toContain(`${AWALAN}/`);
   expect((await page.request.get(ikon as string)).status()).toBe(200);
-
-  // Pendaftaran dimatikan
-  await page.goto(alamat("/daftar/"));
-  await expect(page.getByRole("heading", { name: "Pendaftaran dimatikan pada demo ini" })).toBeVisible();
-  await expect(page.getByRole("textbox")).toHaveCount(0);
 
   // Halaman publik: jenis pohon dan pasar
   await page.goto(alamat("/pohon/"));

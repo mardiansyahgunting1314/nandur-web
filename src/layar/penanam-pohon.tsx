@@ -57,14 +57,14 @@ export async function layar(k: Konteks) {
               <p className="petunjuk angka">Koordinat: {t.lat.toFixed(5)}, {t.lng.toFixed(5)}</p>
             </>
           ) : (
-            <p className="rounded-xl border border-dashed border-[#8a9a90] bg-putih p-5 text-sm text-lumut">Lokasi pohon ini belum dicatat. Petani mencatatnya saat menanam.</p>
+            <p className="kartu border-dashed !border-lumut p-5 text-sm text-lumut">Lokasi pohon ini belum dicatat. Petani mencatatnya saat menanam.</p>
           )}
         </div>
       </div>
       <section aria-labelledby="j-lap" className="mt-10">
         <h2 id="j-lap" className="text-xl">Riwayat laporan pohon ini</h2>
         <div className="mt-4">
-          {laporan.length === 0 ? <p className="rounded-xl border border-dashed border-[#8a9a90] bg-putih p-5 text-sm text-lumut">Belum ada laporan untuk pohon ini.</p> : <DaftarLaporan laporan={laporan} />}
+          {laporan.length === 0 ? <p className="kartu border-dashed !border-lumut p-5 text-sm text-lumut">Belum ada laporan untuk pohon ini.</p> : <DaftarLaporan laporan={laporan} />}
         </div>
       </section>
     </div>

@@ -106,7 +106,7 @@ export async function layar(k: Konteks) {
           {!pohon.ok ? (
             <Gagal pesan={pohon.galat.message} ulang={`/penanam/investasi/${id}`} />
           ) : pohon.data.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[#8a9a90] bg-putih p-5 text-sm text-lumut">Pohon belum dicatat. Daftar pohon dibuat setelah pembayaran tercatat.</p>
+            <p className="kartu border-dashed !border-lumut p-5 text-sm text-lumut">Pohon belum dicatat. Daftar pohon dibuat setelah pembayaran tercatat.</p>
           ) : (
             <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
               <div>
@@ -145,7 +145,7 @@ export async function layar(k: Konteks) {
           {!laporan.ok ? (
             <Gagal pesan={laporan.galat.message} ulang={`/penanam/investasi/${id}`} />
           ) : laporan.data.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[#8a9a90] bg-putih p-5 text-sm text-lumut">Belum ada laporan. Laporan pertama biasanya datang setelah penanaman.</p>
+            <p className="kartu border-dashed !border-lumut p-5 text-sm text-lumut">Belum ada laporan. Laporan pertama biasanya datang setelah penanaman.</p>
           ) : (
             <DaftarLaporan laporan={laporan.data} />
           )}
@@ -166,7 +166,7 @@ export async function layar(k: Konteks) {
               {!dana.ok ? (
                 <Gagal pesan={dana.galat.message} ulang={`/penanam/investasi/${id}`} />
               ) : dana.data.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-[#8a9a90] bg-putih p-5 text-sm text-lumut">Belum ada catatan dana.</p>
+                <p className="kartu border-dashed !border-lumut p-5 text-sm text-lumut">Belum ada catatan dana.</p>
               ) : (
                 <TabelDana catatan={dana.data} keterangan={`Buku dana investasi ${inv.code}`} />
               )}

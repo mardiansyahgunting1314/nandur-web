@@ -44,7 +44,7 @@ function Pilihan({
         {pilihan(kelompok).map((o) => (
           <label
             key={o.value}
-            className="flex cursor-pointer items-start gap-2.5 rounded-md border border-[#8a9a90] bg-putih p-3 has-[:checked]:border-daun-700 has-[:checked]:bg-daun-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-kunyit-500"
+            className="flex cursor-pointer items-start gap-2.5 rounded-md border border-lumut bg-putih p-3 has-[:checked]:border-daun-700 has-[:checked]:bg-daun-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-kunyit-500"
           >
             <input type="radio" name={nama} value={o.value} checked={nilai === o.value} onChange={() => onUbah(o.value)} className="mt-1 h-4 w-4 accent-daun-700" />
             <span>
@@ -175,7 +175,7 @@ export function AlurTanam({ paket }: { paket: RingkasPaket }) {
                   <legend className="label">Jarak tanam</legend>
                   <div className="flex flex-wrap gap-2">
                     {paket.spacingOptions.map((s) => (
-                      <label key={s} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-[#8a9a90] bg-putih px-3 has-[:checked]:border-daun-700 has-[:checked]:bg-daun-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-kunyit-500">
+                      <label key={s} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-lumut bg-putih px-3 has-[:checked]:border-daun-700 has-[:checked]:bg-daun-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-kunyit-500">
                         <input type="radio" name="spacing" value={s} checked={spacing === s} onChange={() => setSpacing(s)} className="h-4 w-4 accent-daun-700" />
                         <span className="font-semibold angka">{jarakTanam(s)}</span>
                         {s === jarakAnjuran ? <span className="rounded-full bg-kunyit-500 px-2 py-0.5 text-xs font-semibold text-daun-900">Anjuran</span> : null}
@@ -238,7 +238,7 @@ export function AlurTanam({ paket }: { paket: RingkasPaket }) {
               <li>Pembayaran berikutnya adalah <strong>simulasi</strong>: tidak ada uang yang berpindah.</li>
             </ol>
             <BagiHasil penanam={paket.shareInvestorPct} petani={paket.shareFarmerPct} nandur={paket.sharePlatformPct} />
-            <label className="flex cursor-pointer items-start gap-3 rounded-md border border-[#8a9a90] p-3 has-[:checked]:border-daun-700 has-[:checked]:bg-daun-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-kunyit-500">
+            <label className="flex cursor-pointer items-start gap-3 rounded-md border border-lumut p-3 has-[:checked]:border-daun-700 has-[:checked]:bg-daun-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-kunyit-500">
               <input type="checkbox" checked={setuju} onChange={(e) => setSetuju(e.target.checked)} className="mt-0.5 h-5 w-5 accent-daun-700" />
               <span className="font-semibold">Saya sudah membaca dan menyetujui ketentuan di atas.</span>
             </label>

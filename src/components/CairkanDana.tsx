@@ -54,7 +54,7 @@ export function CairkanDana({ idInvestasi, kode, petani, sisaDana }: { idInvesta
           <legend className="label">Tahap yang dicairkan</legend>
           <div className="grid gap-2">
             {TAHAP.map((t) => (
-              <label key={t.value} className="flex cursor-pointer items-start gap-3 rounded-md border border-[#8a9a90] p-3 has-[:checked]:border-daun-700 has-[:checked]:bg-daun-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-kunyit-500">
+              <label key={t.value} className="flex cursor-pointer items-start gap-3 rounded-md border border-lumut p-3 has-[:checked]:border-daun-700 has-[:checked]:bg-daun-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-kunyit-500">
                 <input type="radio" name={`tahap-${idInvestasi}`} value={t.value} checked={tahap === t.value} onChange={() => setTahap(t.value)} className="mt-1 h-4 w-4 accent-daun-700" />
                 <span>
                   <span className="block font-semibold">{t.nama} · {t.porsi}</span>

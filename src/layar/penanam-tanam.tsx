@@ -16,7 +16,6 @@ export async function layar(k: Konteks) {
   const p = r.data;
   return (
     <div className="wadah py-8">
-      <p className="eyebrow">Tanam</p>
       <h1 className="mt-1 text-2xl">{p.title}</h1>
       <p className="mt-1 text-lumut">{p.species.name} · {p.land.regency}, {p.land.province}</p>
       <div className="mt-6">

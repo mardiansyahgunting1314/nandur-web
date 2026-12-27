@@ -6,7 +6,7 @@ import { TombolAksi } from "./TombolAksi";
 
 export function KabarTerbaru({ kabar, peran }: { kabar: Notification[]; peran: Role }) {
   if (kabar.length === 0) {
-    return <p className="rounded-xl border border-dashed border-[#8a9a90] bg-putih p-5 text-sm text-lumut">Belum ada kabar. Kabar muncul saat petani mengirim laporan atau status investasi Anda berubah.</p>;
+    return <p className="kartu border-dashed !border-lumut p-5 text-sm text-lumut">Belum ada kabar. Kabar muncul saat petani mengirim laporan atau status investasi Anda berubah.</p>;
   }
   return (
     <ul className="kartu divide-y divide-garis">

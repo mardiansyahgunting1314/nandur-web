@@ -1,6 +1,7 @@
 import { DaftarPesanan } from "@/components/DaftarPesanan";
 import type { Konteks } from "@/lib/konteks";
-import { Gagal, JudulHalaman } from "@/components/Keadaan";
+import { Gagal, JudulHalaman, Pesan } from "@/components/Keadaan";
+import Link from "@/components/Taut";
 import { Lencana } from "@/components/Lencana";
 import { TombolAksi } from "@/components/TombolAksi";
 import { angka, rupiah } from "@/lib/format";
@@ -18,6 +19,19 @@ export async function layar(k: Konteks) {
       <JudulHalaman eyebrow="Petani" judul={`Halo, ${user.name}`}>
         <span className="mr-2">Status akun:</span><Lencana kelompok="verification" kode={user.verificationStatus} />
       </JudulHalaman>
+
+      {user.verificationStatus !== "VERIFIED" ? (
+        <div className="mt-6">
+          <Pesan jenis="info">
+            {user.verificationStatus === "PENDING"
+              ? "Data verifikasi Anda sedang diperiksa admin. "
+              : user.verificationStatus === "REJECTED"
+                ? "Verifikasi akun Anda ditolak dan perlu diperbaiki. "
+                : "Akun Anda belum diverifikasi, jadi lahan Anda belum bisa dipakai untuk paket tanam. "}
+            <Link href="/petani/verifikasi" className="tautan">{user.verificationStatus === "PENDING" ? "Lihat status verifikasi" : "Isi data verifikasi"}</Link>
+          </Pesan>
+        </div>
+      ) : null}
 
       <section aria-label="Ringkasan pekerjaan" className="mt-6">
         {!r.ok ? (
@@ -40,7 +54,7 @@ export async function layar(k: Konteks) {
         )}
       </section>
 
-      <section aria-labelledby="j-hp" className="mt-8 rounded-xl bg-daun-900 p-6 text-putih">
+      <section aria-labelledby="j-hp" className="mt-8 kaca-gelap p-6">
         <h2 id="j-hp" className="text-xl text-putih">Tugas dan laporan dikerjakan dari aplikasi NANDUR di HP</h2>
         <p className="mt-2 max-w-2xl text-daun-100">
           Di kebun, aplikasi HP lebih praktis: lihat tugas hari ini, ambil foto, dan kirim laporan. Laporan tersimpan di HP dulu
@@ -57,7 +71,7 @@ export async function layar(k: Konteks) {
           {!pesanan.ok ? (
             <Gagal pesan={pesanan.galat.message} ulang="/petani" />
           ) : perluTindakan.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[#8a9a90] bg-putih p-5 text-sm text-lumut">Tidak ada pesanan yang menunggu. Pesanan baru untuk hasil panen Anda akan muncul di sini.</p>
+            <p className="kartu border-dashed !border-lumut p-5 text-sm text-lumut">Tidak ada pesanan yang menunggu. Pesanan baru untuk hasil panen Anda akan muncul di sini.</p>
           ) : (
             <DaftarPesanan
               pesanan={perluTindakan}

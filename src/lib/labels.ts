@@ -123,6 +123,7 @@ const NADA: Partial<Record<LabelGroup, Record<string, Nada>>> = {
   taskStatus: { TODO: "jalan", DONE: "baik" },
   condition: { BAIK: "baik", CUKUP: "jalan", BURUK: "bahaya" },
   listingStatus: { OPEN: "baik", SOLD: "netral", CLOSED: "netral" },
+  demandStatus: { OPEN: "baik", MATCHED: "jalan", CLOSED: "netral" },
   orderStatus: {
     PENDING: "jalan",
     CONFIRMED: "jalan",

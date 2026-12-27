@@ -66,6 +66,9 @@ export async function layar(k: Konteks) {
             <IlustrasiMedan benih={s.slug} nada={s.category === "KAYU" ? "jati" : "daun"} className="h-56 w-full" />
           )}
           <p className="p-4 text-xs text-lumut">Angka agronomi di halaman ini adalah perkiraan umum dan dapat berbeda di tiap lahan.</p>
+          <p className="border-t border-garis p-4 text-sm">
+            <Link href={`/panduan?species=${s.slug}`} className="tautan">Panduan perawatan {s.name}</Link>
+          </p>
         </div>
       </div>
       <section aria-labelledby="j-paket" className="mt-12">
