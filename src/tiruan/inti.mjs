@@ -10,7 +10,7 @@
  *   Pengguna (001): 1 admin@nandur.test, 2 demo@nandur.com (INVESTOR), 3 petani@nandur.test,
  *                   4 pembeli@nandur.test (keempatnya demo: true), 5 petani2@nandur.test (PENDING, bukan demo)
  *                   sandi semua akun: user123
- *   Jenis pohon (002): 1 sengon, 2 jati, 3 mahoni, 4 durian, 5 alpukat, 6 kopi-arabika
+ *   Jenis pohon (002): 1 sengon, 2 jati, 3 mahoni, 4 durian, 5 alpukat, 6 kopi-arabika, 7 kopi-robusta
  *   Panduan (003): 1..8
  *   Lahan (004): 1 Cianjur VERIFIED, 2 Wonosobo VERIFIED, 3 Lampung Timur VERIFIED,
  *                4 Malang SUBMITTED (petani2, ada dokumen), 5 Lebak DRAFT OWN_SERVICE (penanam),
@@ -155,7 +155,7 @@ export function buatBackend(opsi = {}) {
   }
   function price(pkg, b) {
     const unitPrice = Math.round(pkg.pricePerTree * ENUM.Fertilizer[b.fertilizerPlan] * ENUM.Care[b.carePlan]);
-    const subtotal = unitPrice * b.treeCount; const managementFee = Math.round(subtotal * 0.05);
+    const subtotal = unitPrice * b.treeCount; const managementFee = Math.round((subtotal * 7.5) / 100);
     return { unitPrice, subtotal, managementFee, total: subtotal + managementFee };
   }
   function makeTrees(inv, status = 'PLANNED', o = {}) {
@@ -174,7 +174,7 @@ export function buatBackend(opsi = {}) {
   function payInvestment(inv, at = now()) {
     inv.status = 'FUNDED'; inv.paidAt = at; inv.escrowBalance = inv.subtotal;
     ledger('DEPOSIT', inv.total, { investmentId: inv.id, userId: inv.userId, note: `Setoran dana titipan ${inv.code} (simulasi)`, at });
-    ledger('MANAGEMENT_FEE', inv.managementFee, { investmentId: inv.id, userId: inv.userId, note: `Biaya manajemen 5% ${inv.code}`, at });
+    ledger('MANAGEMENT_FEE', inv.managementFee, { investmentId: inv.id, userId: inv.userId, note: `Biaya pengelolaan 7,5% ${inv.code}`, at });
     makeTrees(inv);
     const t = new Date(at).getTime(); const due = (d) => new Date(t + d * 864e5).toISOString();
     makeTask(inv, 'Tanam bibit', 'PENANAMAN', 'Tanam semua bibit sesuai jarak tanam yang dipilih, lalu kirim laporan dengan foto.', due(14));
@@ -249,6 +249,10 @@ export function buatBackend(opsi = {}) {
   function vNotif(n) { const { userId, ...rest } = n; return rest; }
 
   // ---------- data contoh ----------
+  function kopiRobusta() {
+    db.species.push({ id: nid('species'), slug: 'kopi-robusta', name: 'Kopi Robusta', latinName: 'Coffea canephora', category: 'MULTIGUNA', description: 'Kopi dataran rendah sampai menengah yang dipanen bijinya setiap tahun, cocok ditanam di bawah pohon penaung.', elevationMin: 200, elevationMax: 1000, elevationZones: ['RENDAH', 'MENENGAH', 'TINGGI'], soil: 'Tanah gembur, kaya bahan organik, tidak tergenang, dengan pohon penaung', phMin: 4.5, phMax: 6.5, harvestYearsMin: 2.5, harvestYearsMax: 3, productTypes: ['LAIN'], yieldPerTree: 'Perkiraan 0,5 sampai 1,2 kg biji kering per pohon per tahun setelah dewasa', marketNote: 'Dibeli pengepul, penyangrai, dan industri kopi bubuk. Harga mengikuti mutu petik dan pengeringan.', risks: ['Penggerek buah kopi', 'Karat daun', 'Bunga rontok saat hujan lebat', 'Kekeringan panjang di lahan rendah'], spacingOptions: ['2.5x2.5', '3x2'], imageUrl: null });
+    for (const c of db.careItems) if (['Pupuk kandang matang', 'Pupuk hayati mikoriza', 'Pemangkasan cabang'].includes(c.name)) c.speciesSlugs.push('kopi-robusta');
+  }
   function akunMonitor() {
     const u = { id: nid('user'), name: 'Tim Monitoring Contoh', email: 'monitoring@nandur.test', phone: '081200000006', role: 'MONITOR', verificationStatus: 'VERIFIED', createdAt: days(-200), password: hashSandi(PASSWORD), verification: null, rejectionReason: null, demo: true };
     db.users.push(u); return u;
@@ -289,6 +293,7 @@ export function buatBackend(opsi = {}) {
     care('PESTISIDA', 'Insektisida nabati mimba', 'Mengendalikan ulat dan kutu daun', 'Aman bagi serangga penyerbuk jika dipakai sore hari', '5 ml per liter air', 'Semprot merata pada daun', 'Saat serangan terlihat', 'Sekitar Rp40.000 per botol 100 ml', ['jati', 'alpukat', 'durian']);
     care('FUNGISIDA', 'Fungisida tembaga', 'Mencegah busuk batang dan karat daun', 'Menekan jamur di musim hujan', '2 gram per liter air', 'Oles pada luka batang atau semprot daun', 'Awal musim hujan', 'Sekitar Rp60.000 per 500 gram', ['durian', 'kopi-arabika', 'sengon']);
     care('PERAWATAN', 'Pemangkasan cabang', 'Membentuk batang lurus dan tajuk sehat', 'Kayu lebih bernilai, sinar matahari masuk merata', 'Buang cabang di sepertiga bawah batang', 'Potong rapat dengan gergaji tajam, tutup luka besar', 'Akhir musim kemarau', 'Tenaga kerja harian', ['sengon', 'jati', 'mahoni', 'kopi-arabika']);
+    kopiRobusta();
 
     const land = (owner, name, purpose, status, province, regency, district, address, areaHa, elevationM, soilType, soilPh, lat, lng, access, infrastructure, existingTrees, photoIds = [], documents = []) => {
       const l = { id: nid('land'), ownerId: owner.id, name, purpose, status, province, regency, district, address, areaHa, elevationM, zone: zoneOf(elevationM), soilType, soilPh, lat, lng, access, infrastructure, existingTrees, photoIds, documents, rejectionReason: null, createdAt: days(-150 + db.lands.length * 10) };
@@ -318,7 +323,7 @@ export function buatBackend(opsi = {}) {
       const i = { id: nid('inv'), code, userId: penanam.id, packageId: p.id, treeCount, spacing: p.spacingOptions[0], fertilizerPlan: b.fertilizerPlan, carePlan: b.carePlan, harvestMethod: o.harvestMethod ?? 'SEKALIGUS', ...price(p, b), status, shareInvestorPct: p.shareInvestorPct, shareFarmerPct: p.shareFarmerPct, sharePlatformPct: p.sharePlatformPct, escrowBalance: 0, agreedAt: days(-createdDaysAgo), paidAt: null, plantedAt: null, createdAt: days(-createdDaysAgo), released: [] };
       db.investments.push(i); return i;
     };
-    const dep = (i, at) => { i.paidAt = at; i.escrowBalance = i.subtotal; ledger('DEPOSIT', i.total, { investmentId: i.id, userId: penanam.id, note: `Setoran dana titipan ${i.code} (simulasi)`, at }); ledger('MANAGEMENT_FEE', i.managementFee, { investmentId: i.id, userId: penanam.id, note: `Biaya manajemen 5% ${i.code}`, at }); };
+    const dep = (i, at) => { i.paidAt = at; i.escrowBalance = i.subtotal; ledger('DEPOSIT', i.total, { investmentId: i.id, userId: penanam.id, note: `Setoran dana titipan ${i.code} (simulasi)`, at }); ledger('MANAGEMENT_FEE', i.managementFee, { investmentId: i.id, userId: penanam.id, note: `Biaya pengelolaan 7,5% ${i.code}`, at }); };
     const report = (i, treeId, activity, daysAgo, status, o = {}) => {
       const r = { id: nid('report'), clientId: uuid(), investmentId: i.id, treeId, farmerId: petani.id, activity, occurredAt: days(-daysAgo), notes: o.notes ?? '', heightCm: o.heightCm ?? null, diameterCm: o.diameterCm ?? null, condition: o.condition ?? null, leafCondition: o.leafCondition ?? null, stemCondition: o.stemCondition ?? null, hasFlower: false, hasFruit: false, inputName: o.inputName ?? null, inputDose: o.inputDose ?? null, lat: o.lat ?? null, lng: o.lng ?? null, photoIds: o.noPhoto ? [] : [up.fotoLaporan], status, reviewNote: o.reviewNote ?? null, recommendation: o.recommendation ?? null, createdAt: days(-daysAgo) };
       db.reports.push(r); return r;
@@ -1050,7 +1055,7 @@ export function buatBackend(opsi = {}) {
     if (!db.investments.some((i) => i.packageId === p.id && i.status === 'GROWING')) throw E.state('Belum ada pohon yang sedang tumbuh di paket ini, jadi belum ada yang bisa dipanen.');
     const sp = find(db.species, p.speciesId); const land = find(db.lands, p.landId);
     const kayu = sp.productTypes.includes('KAYU') && !sp.productTypes.includes('BUAH');
-    const harga = kayu ? 950000 : ({ durian: 45000, alpukat: 22000, 'kopi-arabika': 85000 }[sp.slug] ?? 25000);
+    const harga = kayu ? 950000 : ({ durian: 45000, alpukat: 22000, 'kopi-arabika': 85000, 'kopi-robusta': 60000 }[sp.slug] ?? 25000);
     const h = panggil('POST', '/harvests', c.user, { packageId: p.id, productType: kayu ? 'KAYU' : 'BUAH', quantity: 20, unit: kayu ? 'm3' : 'kg', harvestedAt: now(), notes: `Contoh panen ${sp.name.toLowerCase()} dari ${land.name}.` });
     const l = panggil('POST', '/listings', c.user, { harvestId: h.id, title: `${sp.name} dari ${land.name}`, pricePerUnit: harga, shippingNote: `Dikirim dari ${land.regency}, ${land.province}. Ongkos kirim ditanggung pembeli.` });
     return out(201, l);
@@ -1119,6 +1124,7 @@ export function buatBackend(opsi = {}) {
       counters = s.counters;
       // Data yang tersimpan sebelum login contoh diganti: ikut login terbaru, data lain tidak berubah.
       for (const u of db.users) if (u.demo) { u.password = hashSandi(PASSWORD); if (u.role === 'INVESTOR') u.email = EMAIL_CONTOH; }
+      if (!db.species.some((s) => s.slug === 'kopi-robusta')) kopiRobusta();
       if (!db.users.some((u) => u.demo && u.role === 'MONITOR')) akunMonitor();
       // Teks lama bawaan sistem memakai sebutan "Petani" untuk pelaksana budidaya; sekarang Cultivator Online.
       const sebutan = (t) => typeof t === 'string' ? t.replace(/^Petani (?=mengirim laporan|baru menunggu)/, 'Cultivator Online ').replace(/^Bagi hasil petani(?= )/, 'Bagi hasil Cultivator Online') : t;

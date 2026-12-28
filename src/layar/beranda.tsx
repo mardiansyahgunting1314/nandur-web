@@ -163,21 +163,8 @@ export async function layar(k: Konteks) {
               (bibit, pupuk, mulsa, dan lainnya) dilaksanakan, maupun setelah pekerjaan lapangan (tanam bibit,
               pemupukan, perawatan, pemeliharaan, panen, dan lainnya) selesai dilaksanakan dan diverifikasi.
             </p>
-            <p className="mt-4 text-sm font-semibold text-putih">Dibayarkan dalam tiga tahap</p>
-            <ol className="mt-2 flex gap-1 text-daun-900" aria-label="Tahap pencairan dana titipan">
-              {[
-                ["40%", "Tanam", "basis-[40%]"],
-                ["30%", "Tumbuh", "basis-[30%]"],
-                ["30%", "Menjelang panen", "basis-[30%]"],
-              ].map(([pct, nama, lebar], i) => (
-                <li key={nama} className={`${lebar} min-w-0 rounded-md px-2 py-2 ${i === 0 ? "bg-kunyit-500" : "bg-daun-100"}`}>
-                  <span className="angka block font-display text-lg font-bold leading-none">{pct}</span>
-                  <span className="mt-1 block text-xs font-semibold leading-tight">{nama}</span>
-                </li>
-              ))}
-            </ol>
             <ul className="mt-5 space-y-2 border-t border-putih/25 pt-4 text-sm text-daun-100">
-              <li>Biaya pengelolaan 5% ditambahkan di atas harga pohon dan terlihat sebelum Anda setuju.</li>
+              <li>Biaya pengelolaan (operator) sebesar 7,5% ditambahkan pada setiap pembiayaan tugas budidaya.</li>
               <li>Porsi bagi hasil ditetapkan per paket dan dikunci saat Anda memesan.</li>
               <li>Saat panen terjual, 5% menjadi komisi penjualan; sisanya dibagi sesuai porsi itu.</li>
             </ul>

@@ -5,7 +5,7 @@ import type { Species } from "@/lib/types";
 
 /** Jenis pohon pada rentang ketinggian tempat tumbuhnya (mdpl). Data dari GET /species. */
 export function ProfilKetinggian({ jenis }: { jenis: Species[] }) {
-  const urut = [...jenis].sort((a, b) => a.elevationMin - b.elevationMin || a.elevationMax - b.elevationMax).slice(0, 8);
+  const urut = [...jenis].sort((a, b) => a.elevationMin - b.elevationMin || a.elevationMax - b.elevationMax).slice(0, 12);
   const puncak = Math.max(500, Math.ceil(Math.max(...urut.map((s) => s.elevationMax)) / 500) * 500);
   const garis = Array.from({ length: puncak / 500 + 1 }, (_, i) => i * 500);
   const adaKayu = urut.some((s) => s.category === "KAYU");
