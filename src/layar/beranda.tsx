@@ -9,7 +9,7 @@ import { berandaPeran } from "@/lib/redirect";
 import { PILIHAN_PERAN } from "@/lib/pilihan-peran";
 import type { Package, PublicStats, Species } from "@/lib/types";
 
-const LANGKAH = [
+const LANGKAH: { judul: string; isi: string; rinci?: { nama: string; isi: string }[]; bukti: string }[] = [
   {
     judul: "Tanam",
     isi: "Pilih paket: jenis pohon, lokasi lahan, dan Cultivator Online yang merawatnya. Lalu tentukan jumlah pohonnya.",
@@ -27,8 +27,18 @@ const LANGKAH = [
   },
   {
     judul: "Monitoring",
-    isi: "Tiap pohon punya kode dan titik di peta. Cultivator Online mengirim foto dan ukuran dari kebun, lalu tim NANDUR meninjaunya.",
-    bukti: "Anda melihat laporan yang sama dengan yang ditinjau tim.",
+    isi: "Kebun Anda dipantau dengan dua cara:",
+    rinci: [
+      {
+        nama: "Monitoring pekerjaan",
+        isi: "Tanam, rawat, sampai panen. Dilakukan oleh Cultivator Online dan diverifikasi tim NANDUR.",
+      },
+      {
+        nama: "Monitoring kondisi",
+        isi: "Keadaan pohon dan kebun. Dilakukan oleh tim monitoring secara berkala.",
+      },
+    ],
+    bukti: "Tiap pohon punya kode dan titik di peta, jadi Anda tahu pohon mana yang dilaporkan.",
   },
   {
     judul: "Panen",
@@ -127,6 +137,16 @@ export async function layar(k: Konteks) {
                   <div>
                     <h3 className="text-xl">{l.judul}</h3>
                     <p className="mt-1">{l.isi}</p>
+                    {l.rinci ? (
+                      <ul className="mt-3 space-y-3">
+                        {l.rinci.map((x) => (
+                          <li key={x.nama} className="border-l-2 border-kunyit-500 pl-3">
+                            <p className="font-semibold text-daun-900">{x.nama}</p>
+                            <p>{x.isi}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                     <p className="mt-2 text-sm text-lumut">{l.bukti}</p>
                   </div>
                 </li>
