@@ -184,3 +184,7 @@ Layar berikut ada di rancangan tetapi belum dibuat, dan sengaja tidak dimunculka
 - Halaman notifikasi tersendiri.
 
 Batasan lain: total pesanan pasar baru terlihat setelah pesanan dibuat karena API belum menyediakan simulasi harga pesanan; tahap pencairan yang sudah dicairkan diketahui dari jawaban server, bukan dari daftar.
+
+## Lisensi
+
+Kode sumber terbuka dengan [lisensi MIT](LICENSE): bebas dipakai, diubah, dan dibagikan, asal pemberitahuan hak cipta tetap disertakan.
