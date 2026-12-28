@@ -22,9 +22,9 @@ export async function alurMasuk(page: Page, alamat: (jalur: string) => string, p
 
   // Daftar langkah 1: pilih peran; langkah 2: data + syarat kata sandi
   await expect(page.getByText("Langkah 1 dari 2")).toBeVisible();
-  await page.getByRole("radio", { name: /Mengelola kebun/ }).check();
+  await page.getByRole("radio", { name: /Petani \/ Pekerja/ }).check();
   await page.getByRole("button", { name: "Lanjut" }).click();
-  await expect(page.getByText(/Langkah 2 dari 2 · mendaftar sebagai Cultivator Online/)).toBeVisible();
+  await expect(page.getByText(/Langkah 2 dari 2 · mendaftar sebagai Petani \/ Pekerja Pertanian/)).toBeVisible();
   await page.getByLabel("Nama lengkap").fill("Petani Uji");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Nomor HP").fill("081200009999");
@@ -33,7 +33,7 @@ export async function alurMasuk(page: Page, alamat: (jalur: string) => string, p
   await expect(page.getByText("Minimal 8 karakter (belum terpenuhi)")).toBeAttached();
   // Kembali tidak menghapus isian
   await page.getByRole("button", { name: "Kembali" }).click();
-  await expect(page.getByRole("radio", { name: /Mengelola kebun/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /Petani \/ Pekerja/ })).toBeChecked();
   await page.getByRole("button", { name: "Lanjut" }).click();
   await expect(page.getByLabel("Nama lengkap")).toHaveValue("Petani Uji");
   await page.getByLabel("Kata sandi", { exact: true }).fill("kebunlama1");

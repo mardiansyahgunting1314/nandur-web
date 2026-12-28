@@ -1,8 +1,9 @@
 import Link from "@/components/Taut";
 import { BingkaiMasuk } from "@/components/BingkaiMasuk";
 import { FormDaftar } from "@/components/FormDaftar";
-import { salahSatu, satu } from "@/lib/halaman";
+import { satu } from "@/lib/halaman";
 import type { Konteks } from "@/lib/konteks";
+import { kodePeran } from "@/lib/pilihan-peran";
 import { berandaPeran, jalurAman } from "@/lib/redirect";
 
 export async function layar(k: Konteks) {
@@ -11,7 +12,7 @@ export async function layar(k: Konteks) {
   if (user) k.alih(berandaPeran(user.role));
   const mentah = satu(sp.next);
   const next = mentah ? jalurAman(mentah, "") || undefined : undefined;
-  const peran = salahSatu(sp.peran, ["INVESTOR", "FARMER", "BUYER"] as const) ?? "INVESTOR";
+  const peran = kodePeran(satu(sp.peran));
   return (
     <BingkaiMasuk
       contoh={k.demo}

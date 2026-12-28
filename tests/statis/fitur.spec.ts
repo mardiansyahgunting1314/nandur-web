@@ -128,3 +128,18 @@ test("demo statis: akun demo tidak bisa mengganti kata sandi, dan menu debug ama
   expect(isi).not.toContain("demo@nandur.com");
   harusBersih(c);
 });
+
+test("beranda: pemilik lahan mendaftar lalu langsung ke Lahan saya", async ({ page }) => {
+  await page.goto(alamat("/"));
+  await page.getByRole("link", { name: "Daftar sebagai pemilik lahan" }).click();
+  await expect(page.getByRole("radio", { name: /Pemilik Lahan/ })).toBeChecked();
+  await expect(page.getByRole("radio")).toHaveCount(4);
+  await page.getByRole("button", { name: "Lanjut" }).click();
+  await page.getByLabel("Nama lengkap").fill("Pemilik Uji");
+  await page.getByLabel("Email").fill("pemilik.uji@contoh.test");
+  await page.getByLabel("Nomor HP").fill("081200007777");
+  await page.getByLabel("Kata sandi", { exact: true }).fill("lahanbaru1");
+  await page.getByRole("button", { name: "Buat akun" }).click();
+  await page.waitForURL(/\/lahan\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Lahan saya" })).toBeVisible();
+});

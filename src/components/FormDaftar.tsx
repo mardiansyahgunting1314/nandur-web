@@ -2,21 +2,16 @@
 import { Formulir } from "./Formulir";
 import { useState } from "react";
 import { kirimKe, usePindahSesi } from "@/lib/klien";
+import { PILIHAN_PERAN, type KodePeran } from "@/lib/pilihan-peran";
 import { STATIS } from "@/lib/target";
 import { IsianSandi } from "./IsianSandi";
 import { Pesan } from "./Keadaan";
 import { SyaratSandi, sandiLayak } from "./SyaratSandi";
 
-const PERAN = [
-  { value: "INVESTOR", nama: "Menanam", isi: "Danai pohon di lahan petani dan pantau tumbuhnya.", sebagai: "Penanam" },
-  { value: "FARMER", nama: "Mengelola kebun", isi: "Kerjakan budidaya sebagai Cultivator Online. Petani pemilik lahan juga bisa.", sebagai: "Cultivator Online" },
-  { value: "BUYER", nama: "Membeli hasil panen", isi: "Beli buah atau kayu langsung dari Cultivator Online.", sebagai: "Pembeli" },
-] as const;
-
 /** Daftar dalam dua langkah. Kembali ke langkah 1 tidak menghapus isian langkah 2. */
-export function FormDaftar({ next, peranAwal, onLangkah }: { next?: string; peranAwal: string; onLangkah?: (n: 1 | 2) => void }) {
+export function FormDaftar({ next, peranAwal, onLangkah }: { next?: string; peranAwal: KodePeran; onLangkah?: (n: 1 | 2) => void }) {
   const [langkah, setLangkahRaw] = useState<1 | 2>(1);
-  const [peran, setPeran] = useState(peranAwal);
+  const [peran, setPeran] = useState<KodePeran>(peranAwal);
   const [isi, setIsi] = useState({ name: "", email: "", phone: "" });
   const [sandi, setSandi] = useState("");
   const [sibuk, setSibuk] = useState(false);
@@ -27,7 +22,7 @@ export function FormDaftar({ next, peranAwal, onLangkah }: { next?: string; pera
     setLangkahRaw(n);
     onLangkah?.(n);
   };
-  const terpilih = PERAN.find((p) => p.value === peran) ?? PERAN[0];
+  const terpilih = PILIHAN_PERAN.find((p) => p.kode === peran) ?? PILIHAN_PERAN[0];
 
   const salah = (k: string) =>
     rincian[k] ? (
@@ -57,14 +52,14 @@ export function FormDaftar({ next, peranAwal, onLangkah }: { next?: string; pera
       >
         <p role="status" className="text-xs font-semibold text-lumut">Langkah 1 dari 2</p>
         <fieldset>
-          <legend className="font-display text-xl font-semibold text-daun-900">Anda ingin apa?</legend>
+          <legend className="font-display text-xl font-semibold text-daun-900">Anda yang mana?</legend>
           <div className="mt-3 grid gap-3">
-            {PERAN.map((p) => (
+            {PILIHAN_PERAN.map((p) => (
               <label
-                key={p.value}
+                key={p.kode}
                 className="flex min-h-[64px] cursor-pointer items-center gap-3 rounded-[18px] border-[1.5px] border-lumut bg-putih/95 px-4 py-3 has-[:checked]:border-daun-700 has-[:checked]:bg-daun-100 has-[:checked]:ring-2 has-[:checked]:ring-daun-700 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-kunyit-500"
               >
-                <input type="radio" name="role" value={p.value} checked={peran === p.value} onChange={() => setPeran(p.value)} className="h-5 w-5 shrink-0 accent-daun-700" />
+                <input type="radio" name="role" value={p.kode} checked={peran === p.kode} onChange={() => setPeran(p.kode)} className="h-5 w-5 shrink-0 accent-daun-700" />
                 <span>
                   <span className="block font-semibold text-tinta">{p.nama}</span>
                   <span className="block text-sm text-lumut">{p.isi}</span>
@@ -91,7 +86,7 @@ export function FormDaftar({ next, peranAwal, onLangkah }: { next?: string; pera
         setGalat(null);
         setRincian({});
         const r = await kirimKe<{ tujuan: string }>("/api/sesi/daftar", {
-          body: { name: isi.name.trim(), email: isi.email.trim(), phone: isi.phone.trim(), password: sandi, role: peran, next },
+          body: { name: isi.name.trim(), email: isi.email.trim(), phone: isi.phone.trim(), password: sandi, role: terpilih.role, next: next ?? ("tujuan" in terpilih ? terpilih.tujuan : undefined) },
         });
         if (r.ok) {
           pindah(r.data.tujuan);
@@ -102,7 +97,7 @@ export function FormDaftar({ next, peranAwal, onLangkah }: { next?: string; pera
         setGalat(r.kode === "CONFLICT" ? "Email ini sudah terdaftar. Silakan masuk, atau pakai email lain." : r.pesan);
       }}
     >
-      <p role="status" className="text-xs font-semibold text-lumut">Langkah 2 dari 2 · mendaftar sebagai {terpilih.sebagai}</p>
+      <p role="status" className="text-xs font-semibold text-lumut">Langkah 2 dari 2 · mendaftar sebagai {terpilih.nama}</p>
       <h2 className="text-xl">Data singkat Anda</h2>
       {STATIS ? <p className="text-xs text-lumut">Versi pratinjau: gunakan data contoh, bukan data pribadi.</p> : null}
       {galat ? <Pesan jenis="gagal">{galat}</Pesan> : null}

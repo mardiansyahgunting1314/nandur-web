@@ -6,6 +6,7 @@ import { Kosong, Pesan } from "@/components/Keadaan";
 import { ProfilKetinggian } from "@/components/ProfilKetinggian";
 import { angka } from "@/lib/format";
 import { berandaPeran } from "@/lib/redirect";
+import { PILIHAN_PERAN } from "@/lib/pilihan-peran";
 import type { Package, PublicStats, Species } from "@/lib/types";
 
 const LANGKAH = [
@@ -33,27 +34,6 @@ const LANGKAH = [
     judul: "Panen",
     isi: "Hasil panen dijual di Pasar. Setelah pembeli menerima barang, hasilnya dibagi sesuai porsi yang dikunci saat Anda memesan.",
     bukti: "Setiap rupiah tercatat di buku dana investasi Anda.",
-  },
-];
-
-const PERAN = [
-  {
-    peran: "INVESTOR",
-    nama: "Penanam",
-    isi: "Punya modal atau lahan, tetapi tidak punya waktu merawat pohon.",
-    aksi: "Daftar sebagai penanam",
-  },
-  {
-    peran: "FARMER",
-    nama: "Cultivator Online",
-    isi: "Perorangan, Kelompok Tani, Gapoktan, atau koperasi yang ahli budidaya. Petani pemilik lahan juga bisa mendaftar.",
-    aksi: "Daftar sebagai Cultivator Online",
-  },
-  {
-    peran: "BUYER",
-    nama: "Pembeli",
-    isi: "Mencari pasokan buah atau kayu yang jelas asal kebunnya.",
-    aksi: "Daftar sebagai pembeli",
   },
 ];
 
@@ -159,10 +139,12 @@ export async function layar(k: Konteks) {
               Ke mana uang Anda pergi
             </h2>
             <p className="mt-2 text-sm text-daun-100">
-              Uang Anda menjadi dana titipan. Dana tidak langsung diserahkan ke Cultivator Online, melainkan dicairkan dalam
-              tiga tahap, dan hanya setelah laporan dari kebun disetujui.
+              Uang Anda dibayarkan setelah Anda setuju dengan penugasan yang diberikan, baik saat pembelian bahan
+              (bibit, pupuk, mulsa, dan lainnya) dilaksanakan, maupun setelah pekerjaan lapangan (tanam bibit,
+              pemupukan, perawatan, pemeliharaan, panen, dan lainnya) selesai dilaksanakan dan diverifikasi.
             </p>
-            <ol className="mt-5 flex gap-1 text-daun-900" aria-label="Tahap pencairan dana titipan">
+            <p className="mt-4 text-sm font-semibold text-putih">Dibayarkan dalam tiga tahap</p>
+            <ol className="mt-2 flex gap-1 text-daun-900" aria-label="Tahap pencairan dana titipan">
               {[
                 ["40%", "Tanam", "basis-[40%]"],
                 ["30%", "Tumbuh", "basis-[30%]"],
@@ -221,11 +203,11 @@ export async function layar(k: Konteks) {
             Anda yang mana?
           </h2>
           <ul className="mt-6 divide-y divide-garis border-y border-garis">
-            {PERAN.map((p) => (
-              <li key={p.peran} className="grid items-center gap-x-6 gap-y-2 py-5 sm:grid-cols-[9rem_1fr_auto]">
+            {PILIHAN_PERAN.map((p) => (
+              <li key={p.kode} className="grid items-center gap-x-6 gap-y-2 py-5 sm:grid-cols-[13rem_1fr_auto]">
                 <p className="font-display text-xl font-semibold text-daun-900">{p.nama}</p>
                 <p>{p.isi}</p>
-                <Link href={`/daftar?peran=${p.peran}`} className="tombol tombol-kedua justify-self-start sm:justify-self-end">
+                <Link href={`/daftar?peran=${p.kode}`} className="tombol tombol-kedua justify-self-start sm:justify-self-end">
                   {p.aksi}
                 </Link>
               </li>

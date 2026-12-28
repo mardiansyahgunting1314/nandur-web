@@ -6,7 +6,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 
 export async function daftarAkun(page: Page, alamat: (j: string) => string, pola: (j: string) => RegExp, email: string, sandi: string) {
   await page.goto(alamat("/daftar"));
-  await page.getByRole("radio", { name: /Membeli hasil panen/ }).check();
+  await page.getByRole("radio", { name: /^Pembeli/ }).check();
   await page.getByRole("button", { name: "Lanjut" }).click();
   await page.getByLabel("Nama lengkap").fill("Pembeli Uji");
   await page.getByLabel("Email").fill(email);
