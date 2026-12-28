@@ -1,4 +1,5 @@
 "use client";
+import { Formulir } from "./Formulir";
 import { useState } from "react";
 import { kirim, useSegarkan } from "@/lib/klien";
 import type { Preferensi } from "@/lib/types";
@@ -19,7 +20,7 @@ export function FormNotifikasi({ awal }: { awal: Preferensi }) {
   const [selesai, setSelesai] = useState(false);
   const berubah = SAKLAR.some((s) => nilai[s.kunci] !== awal[s.kunci]);
   return (
-    <form
+    <Formulir
       className="space-y-4"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -69,6 +70,6 @@ export function FormNotifikasi({ awal }: { awal: Preferensi }) {
         </button>
         {berubah ? null : <span className="text-xs text-lumut">Belum ada perubahan.</span>}
       </div>
-    </form>
+    </Formulir>
   );
 }

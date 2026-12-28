@@ -1,4 +1,5 @@
 "use client";
+import { Formulir } from "./Formulir";
 import { useState } from "react";
 import { kirim } from "@/lib/klien";
 import { IsianSandi } from "./IsianSandi";
@@ -17,7 +18,7 @@ export function FormGantiSandi() {
   const [selesai, setSelesai] = useState(false);
 
   return (
-    <form
+    <Formulir
       className="space-y-4"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -57,6 +58,6 @@ export function FormGantiSandi() {
       <button type="submit" className="tombol tombol-kedua" disabled={sibuk || lama.length === 0 || baru.length === 0}>
         {sibuk ? "Mengganti…" : "Ganti kata sandi"}
       </button>
-    </form>
+    </Formulir>
   );
 }

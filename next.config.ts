@@ -20,6 +20,8 @@ const turbopack: NextConfig["turbopack"] = {
 const server: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // `npm run dev` dibuka dari HP di Wi-Fi yang sama. Tanpa ini skrip halaman ditolak dan semua tombol mati.
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   env: { NEXT_PUBLIC_NANDUR_VERSI: paket.version },
   // Backend contoh milik demo statis tidak dibawa ke build server.
   turbopack: { ...turbopack, resolveAlias: { "@/statis/kirim": "./src/statis/kirim.kosong.ts" } },

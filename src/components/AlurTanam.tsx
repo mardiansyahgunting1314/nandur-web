@@ -1,4 +1,5 @@
 "use client";
+import { Formulir } from "./Formulir";
 import Link from "@/components/Taut";
 import { useEffect, useRef, useState } from "react";
 import { angka, jarakTanam, rentangRupiah, rupiah } from "@/lib/format";
@@ -133,7 +134,7 @@ export function AlurTanam({ paket }: { paket: RingkasPaket }) {
         {galat ? <div className="mb-4"><Pesan jenis="gagal">{galat}</Pesan></div> : null}
 
         {langkah === 1 ? (
-          <form
+          <Formulir
             className="space-y-6"
             onSubmit={(e) => {
               e.preventDefault();
@@ -192,7 +193,7 @@ export function AlurTanam({ paket }: { paket: RingkasPaket }) {
             <button type="submit" className="tombol tombol-utama min-h-12 w-full" disabled={sibuk || Boolean(galatJumlah)}>
               {sibuk ? "Menghitung biaya…" : "Hitung biaya"}
             </button>
-          </form>
+          </Formulir>
         ) : null}
 
         {langkah === 2 && quote ? (
@@ -222,7 +223,7 @@ export function AlurTanam({ paket }: { paket: RingkasPaket }) {
         ) : null}
 
         {langkah === 3 && quote ? (
-          <form
+          <Formulir
             className="space-y-5"
             onSubmit={(e) => {
               e.preventDefault();
@@ -249,7 +250,7 @@ export function AlurTanam({ paket }: { paket: RingkasPaket }) {
               </button>
             </div>
             {!setuju ? <p className="text-xs text-lumut sm:text-right">Centang persetujuan untuk melanjutkan.</p> : null}
-          </form>
+          </Formulir>
         ) : null}
       </div>
       <p className="mt-4 text-center text-sm">

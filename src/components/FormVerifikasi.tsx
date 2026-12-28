@@ -1,4 +1,5 @@
 "use client";
+import { Formulir } from "./Formulir";
 import { useState } from "react";
 import { kirim, useSegarkan } from "@/lib/klien";
 import { STATIS } from "@/lib/target";
@@ -69,7 +70,7 @@ export function FormVerifikasi({ namaAkun }: { namaAkun: string }) {
   }
 
   return (
-    <form
+    <Formulir
       className="space-y-5"
       noValidate
       onSubmit={(e) => {
@@ -133,6 +134,6 @@ export function FormVerifikasi({ namaAkun }: { namaAkun: string }) {
       <button type="submit" className="tombol tombol-utama min-h-12 w-full sm:w-auto" disabled={sibuk}>
         {sibuk ? "Mengirim…" : "Kirim untuk diperiksa"}
       </button>
-    </form>
+    </Formulir>
   );
 }

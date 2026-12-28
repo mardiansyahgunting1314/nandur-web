@@ -1,4 +1,5 @@
 "use client";
+import { Formulir, useSiap } from "./Formulir";
 import Link from "@/components/Taut";
 import { useState } from "react";
 import { kirimKe, usePindahSesi } from "@/lib/klien";
@@ -11,6 +12,7 @@ export function FormMasuk({ next, demo, emailAwal = "" }: { next?: string; demo:
   const [email, setEmail] = useState(emailAwal);
   const [sandi, setSandi] = useState("");
   const pindah = usePindahSesi();
+  const siap = useSiap();
 
   async function masuk(url: string, body: Record<string, unknown>, jenis: "masuk" | "demo") {
     setSibuk(jenis);
@@ -31,11 +33,16 @@ export function FormMasuk({ next, demo, emailAwal = "" }: { next?: string; demo:
   return (
     <div className="space-y-3">
       {galat ? <Pesan jenis="gagal">{galat}</Pesan> : null}
-      <form
+      <Formulir
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
-          void masuk("/api/sesi/masuk", { email: email.trim(), password: sandi }, "masuk");
+          // Dibaca dari isiannya langsung: isian otomatis peramban tidak selalu memicu onChange.
+          const f = new FormData(e.currentTarget);
+          const isiEmail = String(f.get("email") ?? ""), isiSandi = String(f.get("password") ?? "");
+          setEmail(isiEmail);
+          setSandi(isiSandi);
+          void masuk("/api/sesi/masuk", { email: isiEmail.trim(), password: isiSandi }, "masuk");
         }}
       >
         <div>
@@ -53,10 +60,10 @@ export function FormMasuk({ next, demo, emailAwal = "" }: { next?: string; demo:
         <button type="submit" className="tombol tombol-utama min-h-12 w-full" disabled={sibuk !== null}>
           {sibuk === "masuk" ? "Sedang masuk…" : "Masuk"}
         </button>
-      </form>
+      </Formulir>
       {demo ? (
         <div>
-          <button type="button" className="tombol tombol-kedua min-h-12 w-full" disabled={sibuk !== null} onClick={() => void masuk("/api/sesi/demo", {}, "demo")}>
+          <button type="button" className="tombol tombol-kedua min-h-12 w-full" disabled={!siap || sibuk !== null} onClick={() => void masuk("/api/sesi/demo", {}, "demo")}>
             {sibuk === "demo" ? "Sedang masuk…" : "Coba tanpa mendaftar"}
           </button>
         </div>

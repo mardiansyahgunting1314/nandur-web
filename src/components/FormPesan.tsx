@@ -1,4 +1,5 @@
 "use client";
+import { Formulir } from "./Formulir";
 import Link from "@/components/Taut";
 import { useState } from "react";
 import { kirim } from "@/lib/klien";
@@ -56,7 +57,7 @@ export function FormPesan({ idHasil, satuan, tersedia, hargaSatuan }: { idHasil:
   }
 
   return (
-    <form
+    <Formulir
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -112,6 +113,6 @@ export function FormPesan({ idHasil, satuan, tersedia, hargaSatuan }: { idHasil:
         </dl>
         <p>Total dihitung oleh server dan ditampilkan setelah pesanan dibuat. Ini simulasi: tidak ada uang yang berpindah.</p>
       </DialogKonfirmasi>
-    </form>
+    </Formulir>
   );
 }

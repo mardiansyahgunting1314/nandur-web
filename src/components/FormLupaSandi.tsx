@@ -1,4 +1,5 @@
 "use client";
+import { Formulir } from "./Formulir";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { petaJalur } from "@/lib/jalur";
@@ -58,7 +59,7 @@ export function FormLupaSandi({ emailAwal = "" }: { emailAwal?: string }) {
 
   if (langkah === 1) {
     return (
-      <form
+      <Formulir
         className="space-y-4"
         onSubmit={async (e) => {
           e.preventDefault();
@@ -76,13 +77,13 @@ export function FormLupaSandi({ emailAwal = "" }: { emailAwal?: string }) {
         <button type="submit" className="tombol tombol-utama min-h-[52px] w-full" disabled={sibuk}>
           {sibuk ? "Mengirim kode…" : "Kirim kode"}
         </button>
-      </form>
+      </Formulir>
     );
   }
 
   if (langkah === 2) {
     return (
-      <form
+      <Formulir
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
@@ -139,12 +140,12 @@ export function FormLupaSandi({ emailAwal = "" }: { emailAwal?: string }) {
             </button>
           )}
         </div>
-      </form>
+      </Formulir>
     );
   }
 
   return (
-    <form
+    <Formulir
       className="space-y-4"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -186,6 +187,6 @@ export function FormLupaSandi({ emailAwal = "" }: { emailAwal?: string }) {
           {sibuk ? "Menyimpan…" : "Simpan kata sandi"}
         </button>
       </div>
-    </form>
+    </Formulir>
   );
 }

@@ -31,25 +31,44 @@ function gudang(): Storage | null {
   }
 }
 
+/** Cadangan untuk tab ini bila localStorage penuh (kuotanya dipakai bersama situs lain di alamat yang sama). */
+function cadangan(): Storage | null {
+  try {
+    return typeof window === "undefined" ? null : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
 function baca<T>(kunci: string): T | null {
   try {
-    const mentah = gudang()?.getItem(kunci);
+    const mentah = cadangan()?.getItem(kunci) ?? gudang()?.getItem(kunci);
     return mentah ? (JSON.parse(mentah) as T) : null;
   } catch {
     return null;
   }
 }
 
-function tulis(kunci: string, nilai: unknown): boolean {
+function tulisKe(g: Storage | null, kunci: string, teks: string | null): boolean {
   try {
-    const g = gudang();
     if (!g) return false;
-    if (nilai === null) g.removeItem(kunci);
-    else g.setItem(kunci, JSON.stringify(nilai));
+    if (teks === null) g.removeItem(kunci);
+    else g.setItem(kunci, teks);
     return true;
   } catch {
     return false;
   }
+}
+
+function tulis(kunci: string, nilai: unknown): boolean {
+  const teks = nilai === null ? null : JSON.stringify(nilai);
+  const utama = tulisKe(gudang(), kunci, teks);
+  // Cadangan lama selalu dibuang bila yang utama berhasil, supaya tidak menutupi data terbaru.
+  if (utama) {
+    tulisKe(cadangan(), kunci, null);
+    return true;
+  }
+  return tulisKe(cadangan(), kunci, teks);
 }
 
 function muat(): Backend {
@@ -194,7 +213,16 @@ export function penggunaKini(): User | null {
   if (!sesiKini) return null;
   const r = panggil("/me");
   if (r.status === 200) return (r.body as { data: User }).data;
-  if (r.status === 401) aturSesi(null);
+  if (r.status === 401) {
+    // Tab lain mungkin baru saja masuk: jangan menghapus sesi barunya.
+    const tersimpan = baca<Sesi>(KUNCI_SESI);
+    if (tersimpan && tersimpan.akses !== sesiKini?.akses) {
+      backend = muat();
+      const ulang = panggil("/me");
+      if (ulang.status === 200) return (ulang.body as { data: User }).data;
+    }
+    aturSesi(null);
+  }
   return null;
 }
 

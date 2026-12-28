@@ -1,4 +1,5 @@
 "use client";
+import { Formulir } from "./Formulir";
 import { useState } from "react";
 import { kirimKe, usePindahSesi } from "@/lib/klien";
 import { STATIS } from "@/lib/target";
@@ -47,7 +48,7 @@ export function FormDaftar({ next, peranAwal, onLangkah }: { next?: string; pera
 
   if (langkah === 1) {
     return (
-      <form
+      <Formulir
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
@@ -73,12 +74,12 @@ export function FormDaftar({ next, peranAwal, onLangkah }: { next?: string; pera
           </div>
         </fieldset>
         <button type="submit" className="tombol tombol-utama min-h-[52px] w-full">Lanjut</button>
-      </form>
+      </Formulir>
     );
   }
 
   return (
-    <form
+    <Formulir
       className="space-y-4"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -132,6 +133,6 @@ export function FormDaftar({ next, peranAwal, onLangkah }: { next?: string; pera
           {sibuk ? "Sedang mendaftar…" : "Buat akun"}
         </button>
       </div>
-    </form>
+    </Formulir>
   );
 }

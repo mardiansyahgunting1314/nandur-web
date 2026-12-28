@@ -1,4 +1,5 @@
 "use client";
+import { Formulir } from "./Formulir";
 import { useState } from "react";
 import { rupiah } from "@/lib/format";
 import { kirim, useSegarkan } from "@/lib/klien";
@@ -36,7 +37,7 @@ export function FormPermintaan() {
   });
 
   return (
-    <form
+    <Formulir
       className="space-y-5"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -172,6 +173,6 @@ export function FormPermintaan() {
       <button type="submit" className="tombol tombol-utama min-h-12 w-full" disabled={sibuk}>
         {sibuk ? "Sedang mengirim…" : "Buat permintaan"}
       </button>
-    </form>
+    </Formulir>
   );
 }

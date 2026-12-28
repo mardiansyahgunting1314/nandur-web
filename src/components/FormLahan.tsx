@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import { Formulir } from "./Formulir";
 import Link from "@/components/Taut";
 import { useState } from "react";
 import { kirim, useSegarkan } from "@/lib/klien";
@@ -181,7 +182,7 @@ export function FormLahan({ lahan }: { lahan?: Land }) {
 
   const kunci = sibuk !== null;
   return (
-    <form
+    <Formulir
       className="space-y-8"
       noValidate
       onSubmit={(e) => {
@@ -402,6 +403,6 @@ export function FormLahan({ lahan }: { lahan?: Land }) {
           </p>
         ) : null}
       </DialogKonfirmasi>
-    </form>
+    </Formulir>
   );
 }

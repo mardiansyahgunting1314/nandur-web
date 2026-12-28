@@ -1,4 +1,5 @@
 "use client";
+import { Formulir } from "./Formulir";
 import { useRef, useState } from "react";
 import { kirim, unggah, useSegarkan } from "@/lib/klien";
 import { STATIS } from "@/lib/target";
@@ -101,7 +102,7 @@ export function FormProfil({ user }: { user: User }) {
           {galatFoto ? <p role="alert" className="mt-1 text-xs font-semibold text-bahaya">{galatFoto}</p> : null}
         </div>
       </div>
-      <form
+      <Formulir
         className="space-y-4"
         onSubmit={async (e) => {
           e.preventDefault();
@@ -149,7 +150,7 @@ export function FormProfil({ user }: { user: User }) {
           </button>
           {berubah ? null : <span className="text-xs text-lumut">Belum ada perubahan.</span>}
         </div>
-      </form>
+      </Formulir>
     </div>
   );
 }
