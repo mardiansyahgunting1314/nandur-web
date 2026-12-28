@@ -40,7 +40,7 @@ export function TautanBagian({ href, children }: { href: string; children: React
   );
 }
 
-const URUTAN: Role[] = ["INVESTOR", "FARMER", "BUYER", "ADMIN"];
+const URUTAN: Role[] = ["INVESTOR", "FARMER", "BUYER", "MONITOR", "ADMIN"];
 
 /** Mengembalikan data contoh ke keadaan awal (hanya pada target statis), setelah konfirmasi. */
 export function TombolMulaiUlang({ className, onSelesai }: { className?: string; onSelesai?: () => void }) {
@@ -74,8 +74,9 @@ export function TombolMulaiUlang({ className, onSelesai }: { className?: string;
  * Menu akun di kanan atas. Pola "disclosure": tombol dengan aria-expanded, isi berupa tautan dan tombol biasa,
  * sehingga Tab berjalan wajar. Esc dan klik di luar menutup; Esc mengembalikan fokus ke tombol.
  * `coba` menambah kelompok "Mode coba": ganti peran (akun contoh), mulai ulang (target statis), dan Debug.
+ * `ringkas` menyembunyikan nama di samping foto, supaya menu yang panjang tetap satu baris.
  */
-export function MenuAkun({ user, coba }: { user: User; coba: boolean }) {
+export function MenuAkun({ user, coba, ringkas = false }: { user: User; coba: boolean; ringkas?: boolean }) {
   const [buka, setBuka] = useState(false);
   const [sibuk, setSibuk] = useState<Role | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
@@ -136,7 +137,7 @@ export function MenuAkun({ user, coba }: { user: User; coba: boolean }) {
         className="flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-2 text-left hover:bg-putih/10 sm:pr-3"
       >
         <Avatar nama={user.name} url={user.avatarUrl} />
-        <span aria-hidden className="hidden max-w-[11rem] text-xs leading-tight sm:block">
+        <span aria-hidden className={`hidden max-w-[11rem] text-xs leading-tight ${ringkas ? "" : "sm:block"}`}>
           <span className="block truncate font-semibold">{user.name}</span>
           <span className="block truncate text-daun-100">{label("role", user.role)}</span>
         </span>

@@ -63,7 +63,7 @@ function uuid() {
 const PNG = dariB64('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
 
 const ENUM = {
-  Role: ['INVESTOR', 'FARMER', 'BUYER', 'ADMIN'],
+  Role: ['INVESTOR', 'FARMER', 'BUYER', 'ADMIN', 'MONITOR'],
   Fertilizer: { HEMAT: 0.9, STANDAR: 1.0, INTENSIF: 1.2 },
   Care: { DASAR: 1.0, LENGKAP: 1.15 },
   Harvest: ['SEKALIGUS', 'BERTAHAP'],
@@ -128,7 +128,7 @@ export function buatBackend(opsi = {}) {
   // ---------- state ----------
   let db, auth, stats, counters;
   const sid = (kind, n) => `00000000-0000-4000-8${String(kind).padStart(3, '0')}-${String(n).padStart(12, '0')}`;
-  const K = { user: 1, species: 2, care: 3, land: 4, pkg: 5, inv: 6, tree: 7, report: 8, task: 9, harvest: 10, listing: 11, demand: 12, order: 13, ledger: 14, notif: 15, upload: 16 };
+  const K = { user: 1, species: 2, care: 3, land: 4, pkg: 5, inv: 6, tree: 7, report: 8, task: 9, harvest: 10, listing: 11, demand: 12, order: 13, ledger: 14, notif: 15, upload: 16, inspection: 17 };
   const nid = (kind) => sid(K[kind], (counters[kind] = (counters[kind] || 0) + 1));
   const days = (n) => new Date(Date.now() + n * 864e5).toISOString();
   const now = () => new Date().toISOString();
@@ -144,7 +144,7 @@ export function buatBackend(opsi = {}) {
   }
   // Jenis notifikasi mengikuti pemetaan nandur-api. Judul di luar daftar (verifikasi akun, antrean admin) selalu dikirim.
   const JENIS_NOTIF = {
-    reports: ['Laporan baru dari kebun', 'Laporan disetujui', 'Laporan perlu diperbaiki', 'Tugas baru', 'Pohon sudah ditanam', 'Lahan disetujui', 'Lahan ditolak'],
+    reports: ['Laporan baru dari kebun', 'Laporan disetujui', 'Laporan perlu diperbaiki', 'Tugas baru', 'Hasil monitoring kondisi', 'Pohon sudah ditanam', 'Lahan disetujui', 'Lahan ditolak'],
     funds: ['Pembayaran diterima', 'Menunggu pembayaran', 'Dana dicairkan', 'Bagi hasil diterima'],
     market: ['Pohon Anda dipanen', 'Pesanan baru', 'Pesanan dikonfirmasi', 'Pesanan dikirim', 'Pesanan selesai'],
   };
@@ -224,6 +224,23 @@ export function buatBackend(opsi = {}) {
   }
   function vInvestment(i) { const { userId, packageId, released, ...rest } = i; return { ...rest, package: vPackage(find(db.packages, packageId)), progressPct: progress(i) }; }
   function vReport(r) { const { farmerId, photoIds, ...rest } = r; return { ...rest, farmer: ref(farmerId), photos: photoIds.map((id) => ({ id, url: uploadUrl(id) })) }; }
+  function vInspection(x) {
+    const { monitorId, photoIds, ...rest } = x; const i = find(db.investments, x.investmentId);
+    return { ...rest, investmentCode: i.code, packageTitle: find(db.packages, i.packageId).title, treeCount: i.treeCount, monitor: ref(monitorId), photos: photoIds.map((id) => ({ id, url: uploadUrl(id) })) };
+  }
+  // Jadwal monitoring kondisi: tiap 3 bulan sejak tanam atau kunjungan terakhir. Tanggal = hari kalender WIB.
+  const hariWib = (t) => new Date(new Date(t).getTime() + 7 * 36e5).toISOString().slice(0, 10);
+  function tambahBulan(hari, n) {
+    const [y, m, d] = hari.split('-').map(Number); const akhir = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(y, m - 1 + n, Math.min(d, akhir))).toISOString().slice(0, 10);
+  }
+  function vJadwal(i) {
+    const p = find(db.packages, i.packageId); const l = find(db.lands, p.landId); const plantedOn = hariWib(i.plantedAt);
+    const lastVisitOn = db.inspections.filter((x) => x.investmentId === i.id).map((x) => x.visitedOn).sort().at(-1) ?? null;
+    const nextVisitOn = tambahBulan(lastVisitOn ?? plantedOn, 3);
+    return { investmentId: i.id, investmentCode: i.code, packageTitle: p.title, speciesName: find(db.species, p.speciesId).name, treeCount: i.treeCount,
+      land: { name: l.name, district: l.district, regency: l.regency, province: l.province, access: l.access }, plantedOn, lastVisitOn, nextVisitOn, overdue: nextVisitOn < hariWib(now()) };
+  }
   const vTask = (t) => ({ ...t, investmentCode: find(db.investments, t.investmentId).code });
   function vHarvest(h) { const { farmerId, ...rest } = h; return { ...rest, packageTitle: find(db.packages, h.packageId).title, listingId: db.listings.find((l) => l.harvestId === h.id)?.id ?? null }; }
   function vListing(l) { const { sellerId, photoId, ...rest } = l; return { ...rest, photoUrl: photoId ? uploadUrl(photoId) : null }; }
@@ -232,8 +249,12 @@ export function buatBackend(opsi = {}) {
   function vNotif(n) { const { userId, ...rest } = n; return rest; }
 
   // ---------- data contoh ----------
+  function akunMonitor() {
+    const u = { id: nid('user'), name: 'Tim Monitoring Contoh', email: 'monitoring@nandur.test', phone: '081200000006', role: 'MONITOR', verificationStatus: 'VERIFIED', createdAt: days(-200), password: hashSandi(PASSWORD), verification: null, rejectionReason: null, demo: true };
+    db.users.push(u); return u;
+  }
   function seed() {
-    db = { users: [], species: [], careItems: [], lands: [], packages: [], investments: [], trees: [], reports: [], tasks: [], harvests: [], listings: [], demands: [], orders: [], ledger: [], notifications: [], uploads: [] };
+    db = { users: [], species: [], careItems: [], lands: [], packages: [], investments: [], trees: [], reports: [], inspections: [], tasks: [], harvests: [], listings: [], demands: [], orders: [], ledger: [], notifications: [], uploads: [] };
     auth = { access: new Map(), refresh: new Map(), families: new Map(), kode: new Map(), batas: new Map() };
     stats = { refreshCalls: 0, reuseDetected: 0 };
     counters = {};
@@ -316,6 +337,8 @@ export function buatBackend(opsi = {}) {
     makeTask(i1, 'Tanam bibit', 'PENANAMAN', 'Tanam semua bibit sesuai jarak tanam yang dipilih, lalu kirim laporan dengan foto.', days(-105), 'DONE');
     makeTask(i1, 'Ukur tinggi dan diameter batang', 'PENGUKURAN', 'Ukur tinggi pohon dan diameter batang setinggi dada, sertakan foto.', days(5));
     makeTask(i1, 'Pupuk susulan', 'PEMUPUKAN', 'Beri NPK sesuai panduan, lalu kirim laporan dengan foto.', days(-3));
+    const monitor = akunMonitor();
+    db.inspections.push({ id: nid('inspection'), investmentId: i1.id, monitorId: monitor.id, visitedOn: hariWib(days(-12)), aliveCount: 5, avgHeightCm: 126, avgDiameterCm: 2, condition: 'BAIK', notes: 'Semua pohon hidup dan batang lurus. Gulma di sekitar pohon perlu dibersihkan.', photoIds: [upload(monitor.id, 'PUBLIC', 'monitoring.png')], createdAt: days(-12) });
     // 2: FUNDED
     const i2 = inv(p2, 10, 'FUNDED', 'NDR-4P8QX2', 4);
     payInvestment(i2, days(-3));
@@ -698,6 +721,7 @@ export function buatBackend(opsi = {}) {
   });
   R('GET', '/investments/:id/trees', ANY, (c) => { const i = getInvestment(c.user, c.params.id); return page(db.trees.filter((t) => t.investmentId === i.id), c.query); });
   R('GET', '/investments/:id/reports', ANY, (c) => { const i = getInvestment(c.user, c.params.id); return page(newest(db.reports.filter((r) => r.investmentId === i.id)), c.query, vReport); });
+  R('GET', '/investments/:id/inspections', ANY, (c) => { const i = getInvestment(c.user, c.params.id); return page(kunjungan(i.id), c.query, vInspection); });
   R('GET', '/investments/:id/ledger', ANY, (c) => { const i = getInvestment(c.user, c.params.id); return page(newest(db.ledger.filter((e) => e.investmentId === i.id)), c.query); });
   R('GET', '/trees/:id', ANY, (c) => {
     const t = find(db.trees, c.params.id, 'Pohon'); getInvestment(c.user, t.investmentId);
@@ -707,6 +731,37 @@ export function buatBackend(opsi = {}) {
     const mine = db.investments.filter((i) => i.userId === c.user.id); const active = mine.filter((i) => ['FUNDED', 'PLANTING', 'GROWING', 'HARVESTED'].includes(i.status)); const ids = new Set(active.map((i) => i.id));
     return { totalInvested: mine.filter((i) => !['PENDING_PAYMENT', 'CANCELLED'].includes(i.status)).reduce((s, i) => s + i.total, 0), activeTrees: db.trees.filter((t) => ids.has(t.investmentId) && !['DEAD', 'HARVESTED'].includes(t.status)).length, activeInvestments: active.length,
       totalPayout: db.ledger.filter((e) => e.type === 'PAYOUT_INVESTOR' && e.userId === c.user.id).reduce((s, e) => s + e.amount, 0), escrowBalance: mine.reduce((s, i) => s + i.escrowBalance, 0) };
+  });
+
+  // Monitoring kondisi
+  const TIM = ['MONITOR', 'ADMIN'];
+  function kunjungan(investmentId) {
+    return db.inspections.filter((x) => !investmentId || x.investmentId === investmentId).sort((a, b) => (a.visitedOn === b.visitedOn ? (a.createdAt < b.createdAt ? 1 : -1) : a.visitedOn < b.visitedOn ? 1 : -1));
+  }
+  R('GET', '/monitoring/schedule', TIM, (c) => page(db.investments.filter((i) => i.status === 'GROWING' && i.plantedAt).map(vJadwal).sort((a, b) => (a.nextVisitOn + a.investmentCode < b.nextVisitOn + b.investmentCode ? -1 : 1)), c.query));
+  R('GET', '/monitoring/inspections', TIM, (c) => page(kunjungan(c.query.investmentId), c.query, vInspection));
+  R('POST', '/monitoring/inspections', ['MONITOR'], (c) => {
+    const v = check(c.body).uuid('investmentId').date('visitedOn').num('aliveCount', { int: true, min: 0 }).num('avgHeightCm', { optional: true, min: 0.1, max: 10000 }).num('avgDiameterCm', { optional: true, min: 0.1, max: 1000 }).oneOf('condition', ENUM.Condition).str('notes').arr('photoIds');
+    const isi = c.body && typeof c.body === 'object' ? c.body : {};
+    if (typeof isi.visitedOn === 'string' && !/^\d{4}-\d{2}-\d{2}$/.test(isi.visitedOn)) v.fail('visitedOn', 'Tanggal tidak sah.');
+    if (typeof isi.notes === 'string' && isi.notes && !isi.notes.trim()) v.fail('notes', 'Wajib diisi.');
+    if (!Array.isArray(isi.photoIds) || isi.photoIds.length < 1) v.fail('photoIds', 'Tambahkan paling sedikit satu foto.');
+    else if (isi.photoIds.length > 6) v.fail('photoIds', 'Paling banyak 6 foto.');
+    else if (isi.photoIds.some((id) => !db.uploads.some((u) => u.id === id && u.ownerId === c.user.id))) v.fail('photoIds', 'Ada foto yang tidak ditemukan. Unggah ulang.');
+    const b = v.done();
+    const i = find(db.investments, b.investmentId, 'Investasi');
+    if (i.status !== 'GROWING' || !i.plantedAt) throw E.state('Monitoring kondisi hanya untuk kebun yang pohonnya sedang tumbuh.');
+    if (b.visitedOn > hariWib(now())) throw E.validation({ visitedOn: 'Tidak boleh di masa depan.' });
+    if (b.visitedOn < hariWib(i.plantedAt)) throw E.validation({ visitedOn: 'Lebih awal dari tanggal tanam.' });
+    if (b.aliveCount > i.treeCount) throw E.validation({ aliveCount: `Paling banyak ${i.treeCount} pohon.` });
+    if (db.inspections.some((x) => x.investmentId === i.id && x.visitedOn === b.visitedOn)) throw E.conflict('Kunjungan ke kebun ini pada tanggal itu sudah dicatat.');
+    const x = { id: nid('inspection'), investmentId: i.id, monitorId: c.user.id, visitedOn: b.visitedOn, aliveCount: b.aliveCount, avgHeightCm: b.avgHeightCm ?? null, avgDiameterCm: b.avgDiameterCm ?? null, condition: b.condition, notes: b.notes.trim(), photoIds: b.photoIds, createdAt: now() };
+    for (const id of b.photoIds) find(db.uploads, id).visibility = 'PUBLIC';
+    db.inspections.push(x);
+    const teks = `Tim monitoring mengunjungi ${i.code}: ${x.aliveCount} dari ${i.treeCount} pohon hidup.`;
+    notify(i.userId, 'Hasil monitoring kondisi', teks, `/penanam/investasi/${i.id}`);
+    notify(find(db.packages, i.packageId).farmerId, 'Hasil monitoring kondisi', teks, null);
+    return out(201, vInspection(x));
   });
 
   // Petani
@@ -1045,11 +1100,12 @@ export function buatBackend(opsi = {}) {
       stats, counters,
     }));
   }
-  const TABEL = ['users', 'species', 'careItems', 'lands', 'packages', 'investments', 'trees', 'reports', 'tasks', 'harvests', 'listings', 'demands', 'orders', 'ledger', 'notifications', 'uploads'];
+  const TABEL = ['users', 'species', 'careItems', 'lands', 'packages', 'investments', 'trees', 'reports', 'inspections', 'tasks', 'harvests', 'listings', 'demands', 'orders', 'ledger', 'notifications', 'uploads'];
   function pulihkan(keadaan) {
     try {
       if (!keadaan || typeof keadaan !== 'object' || keadaan.versi !== VERSI_KEADAAN) return false;
       const s = JSON.parse(JSON.stringify(keadaan));
+      if (s.db && s.db.inspections === undefined) s.db.inspections = []; // keadaan dari sebelum ada monitoring kondisi
       const objek = (x) => x && typeof x === 'object' && !Array.isArray(x);
       if (!objek(s.db) || !TABEL.every((t) => Array.isArray(s.db[t]) && s.db[t].every(objek)) || !s.db.users.length) return false;
       if (!objek(s.auth) || !['access', 'refresh', 'families'].every((k) => Array.isArray(s.auth[k]) && s.auth[k].every((e) => Array.isArray(e) && typeof e[0] === 'string' && objek(e[1])))) return false;
@@ -1063,6 +1119,7 @@ export function buatBackend(opsi = {}) {
       counters = s.counters;
       // Data yang tersimpan sebelum login contoh diganti: ikut login terbaru, data lain tidak berubah.
       for (const u of db.users) if (u.demo) { u.password = hashSandi(PASSWORD); if (u.role === 'INVESTOR') u.email = EMAIL_CONTOH; }
+      if (!db.users.some((u) => u.demo && u.role === 'MONITOR')) akunMonitor();
       // Teks lama bawaan sistem memakai sebutan "Petani" untuk pelaksana budidaya; sekarang Cultivator Online.
       const sebutan = (t) => typeof t === 'string' ? t.replace(/^Petani (?=mengirim laporan|baru menunggu)/, 'Cultivator Online ').replace(/^Bagi hasil petani(?= )/, 'Bagi hasil Cultivator Online') : t;
       for (const n of db.notifications) { n.title = sebutan(n.title); n.body = sebutan(n.body); }

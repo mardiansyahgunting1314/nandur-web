@@ -44,8 +44,8 @@ export async function masukDemo(page: Page) {
   await page.waitForURL("**/penanam");
 }
 
-export async function gantiPeran(page: Page, peran: "Penanam" | "Cultivator Online" | "Pembeli" | "Admin") {
-  const beranda = { Penanam: "/penanam", "Cultivator Online": "/petani", Pembeli: "/pembeli/pesanan", Admin: "/admin" }[peran];
+export async function gantiPeran(page: Page, peran: "Penanam" | "Cultivator Online" | "Pembeli" | "Admin" | "Tim Monitoring") {
+  const beranda = { Penanam: "/penanam", "Cultivator Online": "/petani", Pembeli: "/pembeli/pesanan", Admin: "/admin", "Tim Monitoring": "/monitoring" }[peran];
   await page.getByRole("button", { name: /^Menu akun/ }).click();
   await page.getByRole("group", { name: "Ganti peran" }).getByRole("button", { name: peran, exact: true }).click();
   await page.waitForURL(`**${beranda}`);

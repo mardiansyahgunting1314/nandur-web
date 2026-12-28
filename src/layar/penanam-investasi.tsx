@@ -1,6 +1,7 @@
 import Link from "@/components/Taut";
 import type { Konteks } from "@/lib/konteks";
 import { BagiHasil } from "@/components/BagiHasil";
+import { DaftarMonitoring } from "@/components/DaftarMonitoring";
 import { DaftarLaporan } from "@/components/DaftarLaporan";
 import { Gagal, Pesan } from "@/components/Keadaan";
 import { Lencana } from "@/components/Lencana";
@@ -10,7 +11,7 @@ import { TabelDana } from "@/components/TabelDana";
 import { angka, jarakTanam, rupiah, tanggal } from "@/lib/format";
 import { satu } from "@/lib/halaman";
 import { label } from "@/lib/labels";
-import type { Investment, LedgerEntry, Report, Tree } from "@/lib/types";
+import type { Inspection, Investment, LedgerEntry, Report, Tree } from "@/lib/types";
 
 
 const WARNA_POHON: Record<string, string> = { ALIVE: "#1D5B43", SICK: "#E3A92B", DEAD: "#B3372B", HARVESTED: "#7A4B2A", PLANNED: "#55655C" };
@@ -37,9 +38,10 @@ export async function layar(k: Konteks) {
   }
   const inv = r.data;
   if (inv.status === "PENDING_PAYMENT") k.alih(`/penanam/investasi/${inv.id}/bayar`);
-  const [pohon, laporan, dana] = await Promise.all([
+  const [pohon, laporan, kondisi, dana] = await Promise.all([
     k.ambil<Tree[]>(`${dasar}/trees`, { pageSize: 100 }),
     k.ambil<Report[]>(`${dasar}/reports`, { pageSize: 20 }),
+    k.ambil<Inspection[]>(`${dasar}/inspections`, { pageSize: 20 }),
     k.ambil<LedgerEntry[]>(`${dasar}/ledger`, { pageSize: 100 }),
   ]);
   const titik: TitikPeta[] = pohon.ok
@@ -140,7 +142,8 @@ export async function layar(k: Konteks) {
       </section>
 
       <section aria-labelledby="j-laporan" className="mt-10">
-        <h2 id="j-laporan" className="text-xl">Laporan dari kebun</h2>
+        <h2 id="j-laporan" className="text-xl">Monitoring pekerjaan</h2>
+        <p className="mt-1 text-sm text-lumut">Laporan Cultivator Online dari tanam sampai panen, diverifikasi tim NANDUR.</p>
         <div className="mt-4">
           {!laporan.ok ? (
             <Gagal pesan={laporan.galat.message} ulang={`/penanam/investasi/${id}`} />
@@ -148,6 +151,20 @@ export async function layar(k: Konteks) {
             <p className="kartu border-dashed !border-lumut p-5 text-sm text-lumut">Belum ada laporan. Laporan pertama biasanya datang setelah penanaman.</p>
           ) : (
             <DaftarLaporan laporan={laporan.data} />
+          )}
+        </div>
+      </section>
+
+      <section aria-labelledby="j-kondisi" className="mt-10">
+        <h2 id="j-kondisi" className="text-xl">Monitoring kondisi</h2>
+        <p className="mt-1 text-sm text-lumut">Tim monitoring mengunjungi kebun tiap 3 bulan, terpisah dari Cultivator Online yang merawatnya.</p>
+        <div className="mt-4">
+          {!kondisi.ok ? (
+            <Gagal pesan={kondisi.galat.message} ulang={`/penanam/investasi/${id}`} />
+          ) : kondisi.data.length === 0 ? (
+            <p className="kartu border-dashed !border-lumut p-5 text-sm text-lumut">Belum ada kunjungan. Kunjungan pertama dijadwalkan sekitar 3 bulan setelah pohon ditanam.</p>
+          ) : (
+            <DaftarMonitoring hasil={kondisi.data} />
           )}
         </div>
       </section>

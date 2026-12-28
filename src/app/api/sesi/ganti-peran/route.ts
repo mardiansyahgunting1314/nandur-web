@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { bacaJson, galatJson, masukDengan } from "@/lib/sesi/handler";
 import { COOKIE_AKSES } from "@/lib/sesi/konfig";
 
-const PERAN = new Set(["INVESTOR", "FARMER", "BUYER", "ADMIN"]);
+const PERAN = new Set(["INVESTOR", "FARMER", "BUYER", "ADMIN", "MONITOR"]);
 
 /** Mode demo: tukar sesi ke akun contoh peran lain. API yang memutuskan boleh atau tidak. */
 export async function POST(req: NextRequest) {

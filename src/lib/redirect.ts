@@ -39,6 +39,8 @@ export function berandaPeran(role: Role): string {
       return "/admin";
     case "FARMER":
       return "/petani";
+    case "MONITOR":
+      return "/monitoring";
   }
 }
 
@@ -47,6 +49,7 @@ const AWALAN_PERAN: Record<Role, string> = {
   BUYER: "/pembeli",
   ADMIN: "/admin",
   FARMER: "/petani",
+  MONITOR: "/monitoring",
 };
 
 /** Tujuan setelah masuk: `next` hanya dipakai bila aman dan bukan area peran lain. */

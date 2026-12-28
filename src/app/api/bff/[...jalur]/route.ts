@@ -19,6 +19,7 @@ const IZIN: { method: "POST" | "PATCH" | "DELETE"; pola: RegExp }[] = [
   { method: "POST", pola: new RegExp(`^admin/lands/${ID}/review$`) },
   { method: "POST", pola: new RegExp(`^admin/investments/${ID}/release$`) },
   { method: "POST", pola: new RegExp(`^admin/reports/${ID}/review$`) },
+  { method: "POST", pola: /^monitoring\/inspections$/ },
   { method: "PATCH", pola: /^me$/ },
   { method: "POST", pola: /^lands$/ },
   { method: "PATCH", pola: new RegExp(`^lands/${ID}$`) },

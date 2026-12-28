@@ -8,7 +8,7 @@ test("kata demo tidak terlihat di halaman mana pun", async ({ page }) => {
     await periksaTanpaDemo(page, j);
   }
   await masukDemo(page);
-  for (const peran of ["Penanam", "Cultivator Online", "Pembeli", "Admin"] as const) {
+  for (const peran of ["Penanam", "Cultivator Online", "Pembeli", "Admin", "Tim Monitoring"] as const) {
     if (peran !== "Penanam") await gantiPeran(page, peran);
     for (const j of HALAMAN_PERAN[peran]) {
       await page.goto(j);

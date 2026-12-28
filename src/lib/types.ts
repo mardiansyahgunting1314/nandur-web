@@ -1,6 +1,6 @@
 // Bentuk data mengikuti docs/KONTRAK-API.md. Jangan menambah kolom yang tidak ada di kontrak.
 
-export type Role = "INVESTOR" | "FARMER" | "BUYER" | "ADMIN";
+export type Role = "INVESTOR" | "FARMER" | "BUYER" | "ADMIN" | "MONITOR";
 export type VerificationStatus = "UNSUBMITTED" | "PENDING" | "VERIFIED" | "REJECTED";
 export type SpeciesCategory = "KAYU" | "MULTIGUNA";
 export type ElevationZone = "RENDAH" | "MENENGAH" | "TINGGI";
@@ -228,6 +228,37 @@ export interface Report {
   reviewNote: string | null;
   recommendation: string | null;
   createdAt: string;
+}
+
+/** Hasil kunjungan tim monitoring. `visitedOn` berupa hari kalender YYYY-MM-DD. */
+export interface Inspection {
+  id: string;
+  investmentId: string;
+  investmentCode: string;
+  packageTitle: string;
+  monitor: { id: string; name: string };
+  visitedOn: string;
+  treeCount: number;
+  aliveCount: number;
+  avgHeightCm: number | null;
+  avgDiameterCm: number | null;
+  condition: Condition;
+  notes: string;
+  photos: { id: string; url: string }[];
+  createdAt: string;
+}
+
+export interface MonitoringSchedule {
+  investmentId: string;
+  investmentCode: string;
+  packageTitle: string;
+  speciesName: string;
+  treeCount: number;
+  land: { name: string; district: string; regency: string; province: string; access: string };
+  plantedOn: string;
+  lastVisitOn: string | null;
+  nextVisitOn: string;
+  overdue: boolean;
 }
 
 export interface Task {

@@ -7,6 +7,7 @@ const PETA = {
     FARMER: "Cultivator Online",
     BUYER: "Pembeli",
     ADMIN: "Admin",
+    MONITOR: "Tim Monitoring",
   },
   verification: {
     UNSUBMITTED: "Belum mengajukan",

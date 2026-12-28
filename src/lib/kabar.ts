@@ -21,7 +21,7 @@ export function tautanKabar(link: string | null | undefined, peran: Role): strin
   if (cocok("lands")) return peran === "ADMIN" ? "/admin/lahan" : peran === "BUYER" ? "" : "/lahan";
   if ((m = cocok("packages"))) return `/paket/${m[1]}`;
   // Jalur web langsung hanya diterima bila memang milik area peran ini atau halaman publik.
-  const area: Record<Role, string> = { INVESTOR: "/penanam", BUYER: "/pembeli", ADMIN: "/admin", FARMER: "/petani" };
+  const area: Record<Role, string> = { INVESTOR: "/penanam", BUYER: "/pembeli", ADMIN: "/admin", FARMER: "/petani", MONITOR: "/monitoring" };
   if (aman === area[peran] || aman.startsWith(`${area[peran]}/`)) return aman;
   if (/^\/(paket|pasar|pohon|panduan)(\/|$)/.test(aman)) return aman;
   if (aman === "/akun") return aman;

@@ -24,9 +24,9 @@ function pembaru(): Pembaru {
   return g.__nandurPembaru;
 }
 
-const AREA_TERTUTUP = ["/penanam", "/pembeli", "/admin", "/petani", "/notifikasi", "/lahan", "/akun"];
-const AREA_PERAN: Record<string, Role> = { "/penanam": "INVESTOR", "/pembeli": "BUYER", "/admin": "ADMIN", "/petani": "FARMER" };
-const PERAN_SAH = new Set<string>(["INVESTOR", "BUYER", "ADMIN", "FARMER"]);
+const AREA_TERTUTUP = ["/penanam", "/pembeli", "/admin", "/petani", "/notifikasi", "/lahan", "/akun", "/monitoring"];
+const AREA_PERAN: Record<string, Role> = { "/penanam": "INVESTOR", "/pembeli": "BUYER", "/admin": "ADMIN", "/petani": "FARMER", "/monitoring": "MONITOR" };
+const PERAN_SAH = new Set<string>(["INVESTOR", "BUYER", "ADMIN", "FARMER", "MONITOR"]);
 const tertutup = (jalur: string) => AREA_TERTUTUP.some((a) => jalur === a || jalur.startsWith(`${a}/`));
 
 export async function proxy(req: NextRequest) {

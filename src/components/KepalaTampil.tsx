@@ -29,12 +29,18 @@ const MENU: Record<Role | "TAMU", { href: string; teks: string }[]> = {
     { href: "/lahan", teks: "Lahan saya" },
     { href: "/pasar", teks: "Pasar" },
   ],
+  MONITOR: [
+    { href: "/monitoring", teks: "Jadwal" },
+    { href: "/monitoring/riwayat", teks: "Hasil" },
+    { href: "/panduan", teks: "Panduan" },
+  ],
   ADMIN: [
     { href: "/admin", teks: "Ringkasan" },
     { href: "/admin/petani", teks: "Cultivator Online" },
     { href: "/admin/lahan", teks: "Lahan" },
     { href: "/admin/investasi", teks: "Investasi" },
     { href: "/admin/laporan", teks: "Laporan" },
+    { href: "/admin/monitoring", teks: "Monitoring" },
     { href: "/admin/pesanan", teks: "Pesanan" },
     { href: "/admin/buku-dana", teks: "Buku dana" },
   ],
@@ -55,7 +61,7 @@ export function KepalaTampil({ user, memuat = false, coba = STATIS }: { user: Us
         </Link>
         <div className="order-2 ml-auto flex items-center gap-2 sm:order-3">
           {memuat ? null : user ? (
-            <MenuAkun user={user} coba={coba || Boolean(user.demo)} />
+            <MenuAkun user={user} coba={coba || Boolean(user.demo)} ringkas={menu.length > 7} />
           ) : (
             <>
               <Link href="/masuk" className="tombol border-putih/70 text-putih hover:bg-putih/10">
@@ -71,7 +77,7 @@ export function KepalaTampil({ user, memuat = false, coba = STATIS }: { user: Us
           <ul className="flex gap-1 whitespace-nowrap">
             {menu.map((m) => (
               <li key={m.href}>
-                <TautanNav href={m.href} persis={m.href === "/admin" || m.href === "/penanam" || m.href === "/petani"}>
+                <TautanNav href={m.href} persis={m.href === "/admin" || m.href === "/penanam" || m.href === "/petani" || m.href === "/monitoring"}>
                   {m.teks}
                 </TautanNav>
               </li>

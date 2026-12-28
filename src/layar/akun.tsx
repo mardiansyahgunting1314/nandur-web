@@ -51,7 +51,7 @@ function Bingkai({ user, judul, children }: { user: User; judul: string; childre
 }
 
 export async function layarProfil(k: Konteks) {
-  const user = await k.wajibPeran("INVESTOR", "FARMER", "BUYER", "ADMIN");
+  const user = await k.wajibPeran("INVESTOR", "FARMER", "BUYER", "ADMIN", "MONITOR");
   return (
     <Bingkai user={user} judul="Profil">
       <section aria-labelledby="j-profil" className="kartu kaca-tebal p-5 sm:p-6">
@@ -76,7 +76,7 @@ export async function layarProfil(k: Konteks) {
 }
 
 export async function layarKeamanan(k: Konteks) {
-  const user = await k.wajibPeran("INVESTOR", "FARMER", "BUYER", "ADMIN");
+  const user = await k.wajibPeran("INVESTOR", "FARMER", "BUYER", "ADMIN", "MONITOR");
   const sesi = await k.ambil<SesiPerangkat[]>("/me/sessions");
   return (
     <Bingkai user={user} judul="Keamanan">
@@ -105,16 +105,18 @@ const BISA: Record<Role, string[]> = {
   FARMER: ["Mengajukan lahan untuk dijadikan paket tanam", "Mengerjakan tugas dan mengirim laporan kebun dari aplikasi HP", "Mencatat panen dan menjualnya di Pasar", "Melihat permintaan pembeli dan pesanan yang masuk"],
   BUYER: ["Melihat hasil panen di Pasar dan memesannya", "Membuat permintaan pasokan untuk Cultivator Online", "Memantau dan menyelesaikan pesanan sendiri"],
   ADMIN: ["Memeriksa akun Cultivator Online dan lahan yang diajukan", "Meninjau laporan kebun dan mencairkan dana per tahap", "Memantau investasi, pesanan, dan buku dana"],
+  MONITOR: ["Melihat jadwal kunjungan kebun", "Mencatat kondisi pohon setiap kunjungan, lengkap dengan foto", "Melihat hasil monitoring sebelumnya"],
 };
 const TIDAK: Record<Role, string> = {
   INVESTOR: "Anda tidak bisa melihat investasi orang lain atau mengubah laporan dari kebun.",
   FARMER: "Anda tidak bisa mencairkan dana sendiri; pencairan dilakukan tim NANDUR setelah laporan disetujui.",
   BUYER: "Anda tidak bisa melihat investasi atau data pribadi Cultivator Online.",
   ADMIN: "Setiap pencairan dan penolakan dicatat atas nama Anda.",
+  MONITOR: "Anda tidak bisa melihat data penanam, dana, atau mengubah laporan Cultivator Online.",
 };
 
 export async function layarHakAkses(k: Konteks) {
-  const user = await k.wajibPeran("INVESTOR", "FARMER", "BUYER", "ADMIN");
+  const user = await k.wajibPeran("INVESTOR", "FARMER", "BUYER", "ADMIN", "MONITOR");
   const v = user.verificationStatus;
   return (
     <Bingkai user={user} judul="Hak akses">
@@ -157,7 +159,7 @@ export async function layarHakAkses(k: Konteks) {
 }
 
 export async function layarNotifikasi(k: Konteks) {
-  const user = await k.wajibPeran("INVESTOR", "FARMER", "BUYER", "ADMIN");
+  const user = await k.wajibPeran("INVESTOR", "FARMER", "BUYER", "ADMIN", "MONITOR");
   const pref = await k.ambil<Preferensi>("/me/preferences");
   return (
     <Bingkai user={user} judul="Notifikasi">
