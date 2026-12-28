@@ -84,12 +84,12 @@ test("demo statis: lahan diajukan, ditolak, diperbaiki, disetujui; petani meliha
   await expect(milik.getByText("Terverifikasi", { exact: true })).toBeVisible();
 
   // Petani: Lahan saya ada di menu, dan halaman verifikasi menampilkan status akun
-  await gantiPeran(page, "Petani");
+  await gantiPeran(page, "Cultivator Online");
   await menu(page, "Lahan saya").click();
   await page.waitForURL(/\/lahan\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Lahan saya" })).toBeVisible();
   await page.goto(alamat("/petani/verifikasi/"));
-  await expect(page.getByRole("heading", { level: 1, name: "Verifikasi akun petani" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Verifikasi akun Cultivator Online" })).toBeVisible();
   await expect(page.getByText("Akun Anda sudah terverifikasi.", { exact: false })).toBeVisible();
 
   pastikanBersih(c);

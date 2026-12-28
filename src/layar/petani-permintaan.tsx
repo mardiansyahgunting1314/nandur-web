@@ -10,7 +10,7 @@ export async function layar(k: Konteks) {
   const r = await k.ambil<Demand[]>("/demands", { page: nomorHalaman(k.cari.page), pageSize: 20 });
   return (
     <div className="wadah py-10">
-      <JudulHalaman eyebrow="Petani" judul="Permintaan pembeli">
+      <JudulHalaman eyebrow="Cultivator Online" judul="Permintaan pembeli">
         Ini yang sedang dicari pembeli. Pakai sebagai petunjuk: hasil panen apa yang laku, berapa banyak, dan di harga berapa.
       </JudulHalaman>
       <div className="mt-6">

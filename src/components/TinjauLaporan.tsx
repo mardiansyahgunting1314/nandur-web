@@ -42,7 +42,7 @@ export function TinjauLaporan({ idLaporan, kegiatan }: { idLaporan: string; kegi
       <button type="button" className="tombol tombol-bahaya" onClick={() => buka("perbaiki")}>Minta perbaikan</button>
       <DialogKonfirmasi
         buka={mode !== null}
-        judul={mode === "perbaiki" ? "Minta petani memperbaiki laporan?" : "Setujui laporan ini?"}
+        judul={mode === "perbaiki" ? "Minta Cultivator Online memperbaiki laporan?" : "Setujui laporan ini?"}
         teksYa={mode === "perbaiki" ? "Kirim permintaan perbaikan" : "Ya, setujui"}
         bahaya={mode === "perbaiki"}
         sibuk={sibuk}
@@ -51,12 +51,12 @@ export function TinjauLaporan({ idLaporan, kegiatan }: { idLaporan: string; kegi
         onTutup={() => setMode(null)}
       >
         {mode === "perbaiki" ? (
-          <p>Laporan {kegiatan.toLowerCase()} dikembalikan ke petani. Tulis dengan jelas apa yang kurang supaya bisa langsung diperbaiki.</p>
+          <p>Laporan {kegiatan.toLowerCase()} dikembalikan ke Cultivator Online. Tulis dengan jelas apa yang kurang supaya bisa langsung diperbaiki.</p>
         ) : (
           <p>Laporan {kegiatan.toLowerCase()} yang disetujui terlihat oleh penanam dan menjadi syarat pencairan dana tahap terkait.</p>
         )}
         <div>
-          <label htmlFor={`${id}-c`} className="label">{mode === "perbaiki" ? "Apa yang perlu diperbaiki? (wajib)" : "Catatan untuk petani (boleh kosong)"}</label>
+          <label htmlFor={`${id}-c`} className="label">{mode === "perbaiki" ? "Apa yang perlu diperbaiki? (wajib)" : "Catatan untuk Cultivator Online (boleh kosong)"}</label>
           <textarea id={`${id}-c`} className="isian min-h-20" maxLength={500} value={catatan} onChange={(e) => setCatatan(e.target.value)} required={mode === "perbaiki"} />
           {mode === "perbaiki" ? <p className="petunjuk">Minimal 5 huruf. Contoh: foto buram, ambil ulang dari jarak dua langkah.</p> : null}
         </div>

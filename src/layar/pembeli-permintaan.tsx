@@ -12,7 +12,7 @@ export async function layar(k: Konteks) {
   return (
     <div className="wadah py-10">
       <JudulHalaman eyebrow="Pembeli" judul="Permintaan saya">
-        Belum menemukan yang Anda cari di Pasar? Tulis kebutuhan Anda di sini. Petani melihatnya dan bisa menyiapkan hasil panen yang cocok.
+        Belum menemukan yang Anda cari di Pasar? Tulis kebutuhan Anda di sini. Cultivator Online melihatnya dan bisa menyiapkan hasil panen yang cocok.
       </JudulHalaman>
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-start">
         <section aria-labelledby="j-daftar" className="min-w-0">
@@ -21,7 +21,7 @@ export async function layar(k: Konteks) {
             {!r.ok ? (
               <Gagal pesan={r.galat.message} ulang="/pembeli/permintaan" />
             ) : r.data.length === 0 ? (
-              <Kosong judul="Belum ada permintaan">Isi formulir &ldquo;Buat permintaan&rdquo; untuk memberi tahu petani apa yang Anda butuhkan.</Kosong>
+              <Kosong judul="Belum ada permintaan">Isi formulir &ldquo;Buat permintaan&rdquo; untuk memberi tahu Cultivator Online apa yang Anda butuhkan.</Kosong>
             ) : (
               <>
                 <ul className="space-y-4">
@@ -39,7 +39,7 @@ export async function layar(k: Konteks) {
                             konfirmasi={{
                               judul: "Tutup permintaan ini?",
                               teksYa: "Ya, tutup",
-                              isi: <p>Permintaan {d.commodity} tidak akan terlihat lagi oleh petani. Permintaan yang sudah ditutup tidak bisa dibuka kembali; Anda bisa membuat yang baru kapan saja.</p>,
+                              isi: <p>Permintaan {d.commodity} tidak akan terlihat lagi oleh Cultivator Online. Permintaan yang sudah ditutup tidak bisa dibuka kembali; Anda bisa membuat yang baru kapan saja.</p>,
                             }}
                           />
                         ) : undefined

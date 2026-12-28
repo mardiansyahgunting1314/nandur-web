@@ -9,8 +9,8 @@ import { SyaratSandi, sandiLayak } from "./SyaratSandi";
 
 const PERAN = [
   { value: "INVESTOR", nama: "Menanam", isi: "Danai pohon di lahan petani dan pantau tumbuhnya.", sebagai: "Penanam" },
-  { value: "FARMER", nama: "Mengelola kebun", isi: "Kerjakan tugas di kebun dan kirim laporan.", sebagai: "Petani" },
-  { value: "BUYER", nama: "Membeli hasil panen", isi: "Beli buah atau kayu langsung dari petani.", sebagai: "Pembeli" },
+  { value: "FARMER", nama: "Mengelola kebun", isi: "Kerjakan budidaya sebagai Cultivator Online. Petani pemilik lahan juga bisa.", sebagai: "Cultivator Online" },
+  { value: "BUYER", nama: "Membeli hasil panen", isi: "Beli buah atau kayu langsung dari Cultivator Online.", sebagai: "Pembeli" },
 ] as const;
 
 /** Daftar dalam dua langkah. Kembali ke langkah 1 tidak menghapus isian langkah 2. */

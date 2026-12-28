@@ -4,7 +4,7 @@ import { angka } from "@/lib/format";
 export function BagiHasil({ penanam, petani, nandur }: { penanam: number; petani: number; nandur: number }) {
   const bagian = [
     { nama: "Penanam (Anda)", pct: penanam, kelas: "bg-daun-900" },
-    { nama: "Petani", pct: petani, kelas: "bg-daun-500" },
+    { nama: "Cultivator Online", pct: petani, kelas: "bg-daun-500" },
     { nama: "NANDUR", pct: nandur, kelas: "bg-kunyit-500" },
   ];
   return (

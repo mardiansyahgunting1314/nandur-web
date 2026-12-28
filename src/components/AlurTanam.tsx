@@ -233,7 +233,7 @@ export function AlurTanam({ paket }: { paket: RingkasPaket }) {
             <h2 ref={judul} tabIndex={-1} className="text-xl outline-none">Baca, lalu setujui</h2>
             <ol className="list-decimal space-y-2 pl-5 text-sm">
               <li>Anda memesan <strong className="angka">{angka(quote.treeCount)} pohon</strong> di paket {paket.title} dengan total <strong className="angka">{rupiah(quote.total)}</strong>.</li>
-              <li>Uang Anda menjadi <strong>dana titipan</strong>. Dana dicairkan ke petani bertahap (tanam, tumbuh, menjelang panen) dan hanya setelah laporan dari kebun disetujui.</li>
+              <li>Uang Anda menjadi <strong>dana titipan</strong>. Dana dicairkan ke Cultivator Online bertahap (tanam, tumbuh, menjelang panen) dan hanya setelah laporan dari kebun disetujui.</li>
               <li>Saat panen terjual, hasilnya dibagi dengan porsi di bawah ini. Porsi dikunci saat Anda memesan.</li>
               <li><strong>Hasil tidak dijamin.</strong> Pohon bisa sakit atau mati, dan harga pasar bisa turun. Proyeksi {rentangRupiah(quote.projectionLow, quote.projectionHigh)} hanyalah perkiraan.</li>
               <li>Pembayaran berikutnya adalah <strong>simulasi</strong>: tidak ada uang yang berpindah.</li>

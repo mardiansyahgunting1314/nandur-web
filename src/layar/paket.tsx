@@ -25,7 +25,7 @@ export async function layar(k: Konteks) {
   return (
     <div className="wadah py-10">
       <JudulHalaman eyebrow="Tanam" judul="Paket tanam">
-        Satu paket berisi jenis pohon, lahan, dan petani yang merawatnya. Pilih yang cocok, lalu atur jumlah pohonnya.
+        Satu paket berisi jenis pohon, lahan, dan Cultivator Online yang merawatnya. Pilih yang cocok, lalu atur jumlah pohonnya.
       </JudulHalaman>
 
       <form method="get" className="kartu mt-6 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
@@ -70,7 +70,7 @@ export async function layar(k: Konteks) {
             </Kosong>
           ) : (
             <Kosong judul="Belum ada paket yang dibuka">
-              Paket baru muncul setelah lahan dan petaninya lolos pemeriksaan. Silakan kembali lagi nanti.
+              Paket baru muncul setelah lahan dan Cultivator Online-nya lolos pemeriksaan. Silakan kembali lagi nanti.
             </Kosong>
           )
         ) : (

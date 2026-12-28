@@ -16,7 +16,7 @@ export async function layar(k: Konteks) {
   const perluTindakan = pesanan.ok ? pesanan.data.filter((o) => o.status === "PENDING" || o.status === "CONFIRMED") : [];
   return (
     <div className="wadah py-10">
-      <JudulHalaman eyebrow="Petani" judul={`Halo, ${user.name}`}>
+      <JudulHalaman eyebrow="Cultivator Online" judul={`Halo, ${user.name}`}>
         <span className="mr-2">Status akun:</span><Lencana kelompok="verification" kode={user.verificationStatus} />
       </JudulHalaman>
 

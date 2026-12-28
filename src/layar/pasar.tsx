@@ -18,7 +18,7 @@ export async function layar(k: Konteks) {
   return (
     <div className="wadah py-10">
       <JudulHalaman eyebrow="Pasar" judul="Hasil panen dari kebun NANDUR">
-        Harga tetap, langsung dari kebun yang pohonnya tercatat. Hasil penjualan dibagi untuk penanam dan petaninya.
+        Harga tetap, langsung dari kebun yang pohonnya tercatat. Hasil penjualan dibagi untuk penanam dan Cultivator Online-nya.
       </JudulHalaman>
       <form method="get" className="kartu mt-6 grid gap-4 p-4 sm:grid-cols-[1.5fr_1fr_auto] sm:items-end">
         <div>
@@ -39,7 +39,7 @@ export async function layar(k: Konteks) {
           <Gagal pesan={r.galat.message} ulang="/pasar" />
         ) : r.data.length === 0 ? (
           <Kosong judul={adaSaring ? "Tidak ada hasil panen yang cocok" : "Belum ada hasil panen yang dijual"} aksi={adaSaring ? { href: "/pasar", teks: "Hapus saringan" } : undefined}>
-            {adaSaring ? "Coba kata lain atau pilih semua jenis hasil." : "Hasil panen muncul di sini setelah petani mencatat panen dan menawarkannya."}
+            {adaSaring ? "Coba kata lain atau pilih semua jenis hasil." : "Hasil panen muncul di sini setelah Cultivator Online mencatat panen dan menawarkannya."}
           </Kosong>
         ) : (
           <>

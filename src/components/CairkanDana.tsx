@@ -37,7 +37,7 @@ export function CairkanDana({ idInvestasi, kode, petani, sisaDana }: { idInvesta
   return (
     <div>
       <button type="button" className="tombol tombol-kedua" onClick={() => { setGalat(null); setBerhasil(null); setBuka(true); }}>
-        Cairkan dana ke petani
+        Cairkan dana ke Cultivator Online
       </button>
       {berhasil ? <p role="status" className="mt-1 text-xs font-semibold text-daun-700">{berhasil}</p> : null}
       <DialogKonfirmasi

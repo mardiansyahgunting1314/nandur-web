@@ -14,7 +14,7 @@ export async function layar(k: Konteks) {
   return (
     <div className="wadah py-10">
       <JudulHalaman eyebrow="Pembeli" judul="Pesanan saya" aksi={<Link href="/pasar" className="tombol tombol-utama">Belanja di Pasar</Link>}>
-        Pantau pesanan Anda sampai barang diterima. Setelah Anda menandai pesanan selesai, hasil penjualan dibagikan ke penanam dan petani.
+        Pantau pesanan Anda sampai barang diterima. Setelah Anda menandai pesanan selesai, hasil penjualan dibagikan ke penanam dan Cultivator Online.
       </JudulHalaman>
       <div className="mt-6">
         {!r.ok ? (
@@ -37,7 +37,7 @@ export async function layar(k: Konteks) {
                       isi: (
                         <>
                           <p>Dengan ini Anda menyatakan {o.listing.title} sudah diterima dengan baik.</p>
-                          <p>Hasil penjualan <strong className="angka">{rupiah(o.total)}</strong> akan dibagikan ke penanam, petani, dan NANDUR. Tindakan ini tidak bisa diurungkan.</p>
+                          <p>Hasil penjualan <strong className="angka">{rupiah(o.total)}</strong> akan dibagikan ke penanam, Cultivator Online, dan NANDUR. Tindakan ini tidak bisa diurungkan.</p>
                         </>
                       ),
                     }}

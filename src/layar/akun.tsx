@@ -103,13 +103,13 @@ export async function layarKeamanan(k: Konteks) {
 const BISA: Record<Role, string[]> = {
   INVESTOR: ["Memilih paket tanam dan memesan pohon", "Memantau pohon, laporan kebun, dan buku dana investasi sendiri", "Mengajukan lahan sendiri untuk ditanami", "Menerima bagi hasil saat panen terjual"],
   FARMER: ["Mengajukan lahan untuk dijadikan paket tanam", "Mengerjakan tugas dan mengirim laporan kebun dari aplikasi HP", "Mencatat panen dan menjualnya di Pasar", "Melihat permintaan pembeli dan pesanan yang masuk"],
-  BUYER: ["Melihat hasil panen di Pasar dan memesannya", "Membuat permintaan pasokan untuk petani", "Memantau dan menyelesaikan pesanan sendiri"],
-  ADMIN: ["Memeriksa akun petani dan lahan yang diajukan", "Meninjau laporan kebun dan mencairkan dana per tahap", "Memantau investasi, pesanan, dan buku dana"],
+  BUYER: ["Melihat hasil panen di Pasar dan memesannya", "Membuat permintaan pasokan untuk Cultivator Online", "Memantau dan menyelesaikan pesanan sendiri"],
+  ADMIN: ["Memeriksa akun Cultivator Online dan lahan yang diajukan", "Meninjau laporan kebun dan mencairkan dana per tahap", "Memantau investasi, pesanan, dan buku dana"],
 };
 const TIDAK: Record<Role, string> = {
   INVESTOR: "Anda tidak bisa melihat investasi orang lain atau mengubah laporan dari kebun.",
   FARMER: "Anda tidak bisa mencairkan dana sendiri; pencairan dilakukan tim NANDUR setelah laporan disetujui.",
-  BUYER: "Anda tidak bisa melihat investasi atau data pribadi petani.",
+  BUYER: "Anda tidak bisa melihat investasi atau data pribadi Cultivator Online.",
   ADMIN: "Setiap pencairan dan penolakan dicatat atas nama Anda.",
 };
 

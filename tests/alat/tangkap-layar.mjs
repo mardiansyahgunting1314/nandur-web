@@ -89,7 +89,7 @@ async function tautanPertama(page, jalur, pola) {
   await ctx.close();
 }
 {
-  const { ctx, page } = await sesi(1280, 900, "Petani");
+  const { ctx, page } = await sesi(1280, 900, "Cultivator Online");
   await potret(page, "/petani", "ringkasan-petani");
   await ctx.close();
 }

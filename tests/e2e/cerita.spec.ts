@@ -92,13 +92,13 @@ test("cerita demo: tanam, lapor, cairkan, pantau, jual, bagi hasil", async ({ pa
   await page.waitForURL("**/admin/investasi");
   const baris = page.getByRole("listitem").filter({ hasText: kode });
   await expect(baris.getByText("Sedang tumbuh", { exact: true })).toBeVisible();
-  await baris.getByRole("button", { name: "Cairkan dana ke petani" }).click();
+  await baris.getByRole("button", { name: "Cairkan dana ke Cultivator Online" }).click();
   await expect(page.getByRole("dialog").getByRole("button", { name: "Pilih tahap dulu" })).toBeDisabled();
   await page.getByRole("dialog").getByRole("radio", { name: /Tahap tanam/ }).check();
   await tegaskan(page, "Ya, cairkan tahap tanam");
   await expect(baris.getByRole("status")).toContainText("sudah dicairkan");
   // Tahap yang sama tidak bisa dicairkan dua kali: server menolak dan pesannya tampil.
-  await baris.getByRole("button", { name: "Cairkan dana ke petani" }).click();
+  await baris.getByRole("button", { name: "Cairkan dana ke Cultivator Online" }).click();
   await page.getByRole("dialog").getByRole("radio", { name: /Tahap tanam/ }).check();
   await page.getByRole("dialog").getByRole("button", { name: "Ya, cairkan tahap tanam" }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText("Belum bisa dicairkan");
@@ -114,7 +114,7 @@ test("cerita demo: tanam, lapor, cairkan, pantau, jual, bagi hasil", async ({ pa
   await expect(page.getByText("Siram dua kali seminggu sampai musim hujan.")).toBeVisible();
   const bukuDana = page.getByRole("table", { name: `Buku dana investasi ${kode}` });
   await expect(bukuDana.getByText("Dana titipan masuk")).toBeVisible();
-  await expect(bukuDana.getByText("Pencairan ke petani")).toBeVisible();
+  await expect(bukuDana.getByText("Pencairan ke Cultivator Online")).toBeVisible();
 
   // 5. Petani mencatat panen dan menjualnya (aplikasi mobile; di sini lewat API)
   const judul = `Panen uji ${kode}`;
@@ -136,7 +136,7 @@ test("cerita demo: tanam, lapor, cairkan, pantau, jual, bagi hasil", async ({ pa
   await expect(page.getByText("Pesanan dibuat")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Rp3.000.000" })).toBeVisible();
 
-  await gantiPeran(page, "Petani");
+  await gantiPeran(page, "Cultivator Online");
   const masuk = page.getByRole("listitem").filter({ hasText: judul });
   await masuk.getByRole("button", { name: "Konfirmasi pesanan" }).click();
   await masuk.getByRole("button", { name: "Tandai sudah dikirim" }).click();
@@ -156,7 +156,7 @@ test("cerita demo: tanam, lapor, cairkan, pantau, jual, bagi hasil", async ({ pa
   const bukuAdmin = page.getByRole("table");
   await expect(bukuAdmin.getByText("Komisi penjualan").first()).toBeVisible();
   await expect(bukuAdmin.getByText("Bagi hasil penanam").first()).toBeVisible();
-  await expect(bukuAdmin.getByText("Bagi hasil petani").first()).toBeVisible();
+  await expect(bukuAdmin.getByText("Bagi hasil Cultivator Online").first()).toBeVisible();
 
   await gantiPeran(page, "Penanam");
   await page.goto(`/penanam/investasi/${idInvestasi}`);

@@ -26,7 +26,7 @@ export async function layar(k: Konteks) {
           <span aria-hidden className="mx-2">/</span>
           <span>Verifikasi akun</span>
         </nav>
-        <h1 className="mt-3 text-2xl">Verifikasi akun petani</h1>
+        <h1 className="mt-3 text-2xl">Verifikasi akun Cultivator Online</h1>
         <p className="mt-2 flex flex-wrap items-center gap-2"><span className="text-lumut">Status sekarang:</span><Lencana kelompok="verification" kode={status} /></p>
         <div className="mt-6 space-y-4">
           {satu(k.cari.pesan) === "terkirim" && status === "PENDING" ? <Pesan jenis="baik">Data terkirim. Admin akan memeriksanya.</Pesan> : null}

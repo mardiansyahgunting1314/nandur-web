@@ -12,7 +12,7 @@ export async function layar(k: Konteks) {
   const s = r.data;
   const antrean = [
     { n: s.pendingReports, nama: "Laporan menunggu tinjauan", isi: "Tinjau foto dan ukuran dari kebun. Laporan yang disetujui membuka pencairan dana.", href: "/admin/laporan?status=SUBMITTED", aksi: "Tinjau laporan" },
-    { n: s.pendingFarmers, nama: "Petani menunggu pemeriksaan", isi: "Periksa KTP dan rekening sebelum petani boleh menerima paket.", href: "/admin/petani?verificationStatus=PENDING", aksi: "Periksa petani" },
+    { n: s.pendingFarmers, nama: "Cultivator Online menunggu pemeriksaan", isi: "Periksa KTP dan rekening sebelum Cultivator Online boleh menerima paket.", href: "/admin/petani?verificationStatus=PENDING", aksi: "Periksa Cultivator Online" },
     { n: s.pendingLands, nama: "Lahan menunggu pemeriksaan", isi: "Periksa dokumen dan lokasi lahan yang diajukan.", href: "/admin/lahan?status=SUBMITTED", aksi: "Periksa lahan" },
   ];
   const total = antrean.reduce((a, b) => a + b.n, 0);

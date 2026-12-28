@@ -26,7 +26,7 @@ export async function layar(k: Konteks) {
   return (
     <div className="wadah py-8">
       <nav aria-label="Jejak" className="text-sm">
-        <Link href="/admin/petani" className="tautan">Petani</Link>
+        <Link href="/admin/petani" className="tautan">Cultivator Online</Link>
         <span aria-hidden className="mx-2 text-lumut">/</span>
         <span className="text-lumut">{u.name}</span>
       </nav>
@@ -40,7 +40,7 @@ export async function layar(k: Konteks) {
         <section aria-labelledby="j-data" className="kartu p-5">
           <h2 id="j-data" className="text-xl">Data yang diajukan</h2>
           {!adaData ? (
-            <p className="mt-3 text-sm text-lumut">Petani ini belum mengirim data KTP dan rekening.</p>
+            <p className="mt-3 text-sm text-lumut">Cultivator Online ini belum mengirim data KTP dan rekening.</p>
           ) : (
             <dl className="mt-3 divide-y divide-garis border-y border-garis text-sm">
               {[
@@ -79,8 +79,8 @@ export async function layar(k: Konteks) {
             <TombolAksi
               jalur={`admin/users/${u.id}/verify`}
               body={{ approve: true }}
-              teks="Setujui petani"
-              konfirmasi={{ judul: `Setujui ${u.name}?`, teksYa: "Ya, setujui", isi: <p>Setelah disetujui, {u.name} bisa ditunjuk sebagai petani pada paket tanam dan menerima pencairan dana.</p> }}
+              teks="Setujui Cultivator Online"
+              konfirmasi={{ judul: `Setujui ${u.name}?`, teksYa: "Ya, setujui", isi: <p>Setelah disetujui, {u.name} bisa ditunjuk sebagai Cultivator Online pada paket tanam dan menerima pencairan dana.</p> }}
             />
             <TombolAksi
               jalur={`admin/users/${u.id}/verify`}
@@ -88,7 +88,7 @@ export async function layar(k: Konteks) {
               teks="Tolak"
               ragam="bahaya"
               alasan={{ kunci: "reason", label: "Alasan penolakan (wajib)" }}
-              konfirmasi={{ judul: `Tolak pengajuan ${u.name}?`, teksYa: "Tolak pengajuan", bahaya: true, isi: <p>Petani akan diberi tahu dan bisa mengajukan ulang setelah memperbaiki datanya.</p> }}
+              konfirmasi={{ judul: `Tolak pengajuan ${u.name}?`, teksYa: "Tolak pengajuan", bahaya: true, isi: <p>Cultivator Online akan diberi tahu dan bisa mengajukan ulang setelah memperbaiki datanya.</p> }}
             />
           </div>
         </section>

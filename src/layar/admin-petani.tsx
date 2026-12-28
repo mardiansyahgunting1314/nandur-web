@@ -16,18 +16,18 @@ export async function layar(k: Konteks) {
   const r = await k.ambil<User[]>("/admin/users", { role: "FARMER", verificationStatus, page: nomorHalaman(sp.page), pageSize: 20 });
   return (
     <div className="wadah py-10">
-      <JudulHalaman eyebrow="Admin" judul="Petani">Hanya petani terverifikasi yang boleh memegang paket tanam.</JudulHalaman>
+      <JudulHalaman eyebrow="Admin" judul="Cultivator Online">Hanya Cultivator Online terverifikasi yang boleh memegang paket tanam.</JudulHalaman>
       <div className="mt-6"><TabSaring label="Saring status pemeriksaan" dasar="/admin/petani" nama="verificationStatus" kini={verificationStatus} pilihan={pilihan("verification")} /></div>
       <div className="mt-6">
         {!r.ok ? (
           <Gagal pesan={r.galat.message} ulang="/admin/petani" />
         ) : r.data.length === 0 ? (
-          <Kosong judul={verificationStatus === "PENDING" ? "Tidak ada petani yang menunggu" : "Tidak ada petani dengan status ini"}>Pilih status lain di atas untuk melihat petani lainnya.</Kosong>
+          <Kosong judul={verificationStatus === "PENDING" ? "Tidak ada Cultivator Online yang menunggu" : "Tidak ada Cultivator Online dengan status ini"}>Pilih status lain di atas untuk melihat Cultivator Online lainnya.</Kosong>
         ) : (
           <>
             <div className="kartu overflow-x-auto">
               <table className="tabel min-w-[620px]">
-                <caption className="sr-only">Daftar petani</caption>
+                <caption className="sr-only">Daftar Cultivator Online</caption>
                 <thead><tr><th scope="col">Nama</th><th scope="col">Kontak</th><th scope="col">Terdaftar</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Tindakan</span></th></tr></thead>
                 <tbody>
                   {r.data.map((u) => (

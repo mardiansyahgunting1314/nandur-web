@@ -20,7 +20,7 @@ export async function layar(k: Konteks) {
   return (
     <div className="wadah py-10">
       <JudulHalaman eyebrow="Admin" judul="Investasi dan pencairan">
-        Dana titipan dicairkan ke petani dalam tiga tahap, masing-masing sekali, dan hanya bila ada laporan yang disetujui.
+        Dana titipan dicairkan ke Cultivator Online dalam tiga tahap, masing-masing sekali, dan hanya bila ada laporan yang disetujui.
       </JudulHalaman>
       <div className="mt-6"><TabSaring label="Saring status investasi" dasar="/admin/investasi" nama="status" kini={status} pilihan={pilihan("investmentStatus")} /></div>
       <div className="mt-6">
@@ -37,7 +37,7 @@ export async function layar(k: Konteks) {
                   <div className="min-w-0">
                     <p className="angka text-xs font-semibold text-lumut">{i.code} · dipesan {tanggal(i.createdAt)}</p>
                     <h2 className="mt-0.5 text-lg leading-snug">{i.package.title}</h2>
-                    <p className="text-sm text-lumut">Petani: {i.package.farmer.name} · {angka(i.treeCount)} pohon</p>
+                    <p className="text-sm text-lumut">Cultivator Online: {i.package.farmer.name} · {angka(i.treeCount)} pohon</p>
                     <div className="mt-2"><Lencana kelompok="investmentStatus" kode={i.status} /></div>
                   </div>
                   <div className="md:text-right">

@@ -53,7 +53,7 @@ describe("tanggal", () => {
 describe("label enum", () => {
   it("tidak pernah menampilkan kode mentah", () => {
     expect(label("investmentStatus", "PENDING_PAYMENT")).toBe("Menunggu pembayaran");
-    expect(label("ledger", "RELEASE_TO_FARMER")).toBe("Pencairan ke petani");
+    expect(label("ledger", "RELEASE_TO_FARMER")).toBe("Pencairan ke Cultivator Online");
     expect(label("orderStatus", "KODE_BARU_DARI_SERVER")).toBe("Lainnya");
     expect(label("role", null)).toBe("Belum ada");
     for (const p of pilihan("investmentStatus")) expect(p.label).not.toMatch(/[A-Z]{3,}_/);

@@ -9,7 +9,7 @@ export function KakiSitus({ contoh = false }: { contoh?: boolean }) {
         <div>
           <Logo tinggi={28} />
           <p className="mt-3 max-w-xs text-sm text-lumut">
-            Nandur berarti menanam. Tempat penanam, petani, dan pembeli hasil panen bertemu.
+            Nandur berarti menanam. Tempat penanam, Cultivator Online, dan pembeli hasil panen bertemu.
           </p>
         </div>
         <nav aria-label="Kaki halaman">

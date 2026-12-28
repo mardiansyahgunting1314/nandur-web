@@ -19,7 +19,7 @@ export async function layar(k: Konteks) {
   const kode = new Map(inv.ok ? inv.data.map((i) => [i.id, i] as const) : []);
   return (
     <div className="wadah py-10">
-      <JudulHalaman eyebrow="Admin" judul="Laporan petani">
+      <JudulHalaman eyebrow="Admin" judul="Laporan Cultivator Online">
         Laporan yang disetujui terlihat oleh penanam dan menjadi syarat pencairan dana.
       </JudulHalaman>
       <div className="mt-6"><TabSaring label="Saring status laporan" dasar="/admin/laporan" nama="status" kini={status} pilihan={pilihan("reportStatus")} /></div>
@@ -28,7 +28,7 @@ export async function layar(k: Konteks) {
           <Gagal pesan={r.galat.message} ulang="/admin/laporan" />
         ) : r.data.length === 0 ? (
           <Kosong judul={status === "SUBMITTED" ? "Tidak ada laporan yang menunggu" : "Belum ada laporan"}>
-            {status === "SUBMITTED" ? "Semua laporan sudah ditinjau. Laporan baru muncul saat petani mengirim dari kebun." : "Laporan muncul di sini setelah petani mengirimnya."}
+            {status === "SUBMITTED" ? "Semua laporan sudah ditinjau. Laporan baru muncul saat Cultivator Online mengirim dari kebun." : "Laporan muncul di sini setelah Cultivator Online mengirimnya."}
           </Kosong>
         ) : (
           <>

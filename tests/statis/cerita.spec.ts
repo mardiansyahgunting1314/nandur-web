@@ -32,8 +32,8 @@ async function awasi(page: Page): Promise<Catatan> {
   return c;
 }
 
-async function gantiPeran(page: Page, peran: "Penanam" | "Petani" | "Pembeli" | "Admin") {
-  const beranda = { Penanam: "/penanam/", Petani: "/petani/", Pembeli: "/pembeli/pesanan/", Admin: "/admin/" }[peran];
+async function gantiPeran(page: Page, peran: "Penanam" | "Cultivator Online" | "Pembeli" | "Admin") {
+  const beranda = { Penanam: "/penanam/", "Cultivator Online": "/petani/", Pembeli: "/pembeli/pesanan/", Admin: "/admin/" }[peran];
   await page.getByRole("button", { name: /^Menu akun/ }).click();
   await page.getByRole("group", { name: "Ganti peran" }).getByRole("button", { name: peran, exact: true }).click();
   await page.waitForURL(`**${AWALAN}${beranda}`);
@@ -116,7 +116,7 @@ test("demo statis: cerita lengkap tanpa server", async ({ page }) => {
   c.bolehTidakAda.clear();
 
   // 2. Petani: laporan contoh (pengganti aplikasi HP)
-  await gantiPeran(page, "Petani");
+  await gantiPeran(page, "Cultivator Online");
   const kebun = page.getByRole("listitem").filter({ hasText: kode });
   await kebun.getByRole("button", { name: "Kirim laporan contoh" }).click();
   await expect(kebun.getByRole("status")).toContainText("Laporan penanaman terkirim");
@@ -137,7 +137,7 @@ test("demo statis: cerita lengkap tanpa server", async ({ page }) => {
   await page.waitForURL(/\/admin\/investasi\/$/);
   const baris = page.getByRole("listitem").filter({ hasText: kode });
   await expect(baris.getByText("Sedang tumbuh", { exact: true })).toBeVisible();
-  await baris.getByRole("button", { name: "Cairkan dana ke petani" }).click();
+  await baris.getByRole("button", { name: "Cairkan dana ke Cultivator Online" }).click();
   await page.getByRole("dialog").getByRole("radio", { name: /Tahap tanam/ }).check();
   await tegaskan(page, "Ya, cairkan tahap tanam");
   await expect(baris.getByRole("status")).toContainText("sudah dicairkan");
@@ -151,10 +151,10 @@ test("demo statis: cerita lengkap tanpa server", async ({ page }) => {
   await expect(page.getByText("Siram dua kali seminggu sampai musim hujan.")).toBeVisible();
   const bukuDana = page.getByRole("table", { name: `Buku dana investasi ${kode}` });
   await expect(bukuDana.getByText("Dana titipan masuk")).toBeVisible();
-  await expect(bukuDana.getByText("Pencairan ke petani")).toBeVisible();
+  await expect(bukuDana.getByText("Pencairan ke Cultivator Online")).toBeVisible();
 
   // 5. Petani: panen contoh dan jual di Pasar
-  await gantiPeran(page, "Petani");
+  await gantiPeran(page, "Cultivator Online");
   const panen = page.getByRole("listitem").filter({ hasText: "Sengon Cikalong" }).filter({ has: page.getByRole("button", { name: /Catat panen contoh/ }) });
   await panen.getByRole("button", { name: /Catat panen contoh/ }).click();
   await expect(page.getByText("Panen contoh tercatat").or(page.getByRole("link", { name: "Pasar" })).first()).toBeVisible();
@@ -176,7 +176,7 @@ test("demo statis: cerita lengkap tanpa server", async ({ page }) => {
   await tegaskan(page, "Ya, buat pesanan");
   await expect(page.getByText("Pesanan dibuat")).toBeVisible();
 
-  await gantiPeran(page, "Petani");
+  await gantiPeran(page, "Cultivator Online");
   const masuk = page.getByRole("listitem").filter({ hasText: judulNyata }).filter({ has: page.getByRole("button", { name: "Konfirmasi pesanan" }) });
   await masuk.getByRole("button", { name: "Konfirmasi pesanan" }).click();
   const kirim = page.getByRole("listitem").filter({ hasText: judulNyata }).getByRole("button", { name: "Tandai sudah dikirim" });

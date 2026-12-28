@@ -13,10 +13,10 @@ export const metadata: Metadata = {
   metadataBase: situs ? new URL(situs) : undefined,
   title: { default: "NANDUR: tanam pohon, pantau tumbuhnya", template: "%s · NANDUR" },
   description:
-    "NANDUR menghubungkan penanam, petani, dan pembeli hasil panen. Pilih paket tanam, pantau tiap pohon, dan bagi hasil panennya.",
+    "NANDUR menghubungkan penanam, Cultivator Online, dan pembeli hasil panen. Pilih paket tanam, pantau tiap pohon, dan bagi hasil panennya.",
   openGraph: {
     title: "NANDUR",
-    description: "Tanam pohon di lahan petani, pantau tumbuhnya, bagi hasil panennya.",
+    description: "Tanam pohon di lahan mitra, pantau tumbuhnya, bagi hasil panennya.",
     images: [{ url: "/logo/ikon-630.png", width: 630, height: 630, alt: "NANDUR" }],
     locale: "id_ID",
     type: "website",

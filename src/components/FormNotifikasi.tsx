@@ -6,7 +6,7 @@ import type { Preferensi } from "@/lib/types";
 import { Pesan } from "./Keadaan";
 
 const SAKLAR: { kunci: keyof Preferensi; judul: string; isi: string }[] = [
-  { kunci: "reports", judul: "Laporan kebun", isi: "Laporan baru dari petani, hasil tinjauan, dan tugas kebun." },
+  { kunci: "reports", judul: "Laporan kebun", isi: "Laporan baru dari Cultivator Online, hasil tinjauan, dan tugas kebun." },
   { kunci: "funds", judul: "Dana dan bagi hasil", isi: "Pembayaran tercatat, pencairan dana, dan bagi hasil panen." },
   { kunci: "market", judul: "Pasar dan pesanan", isi: "Pesanan baru, perubahan status pesanan, dan permintaan pembeli." },
 ];

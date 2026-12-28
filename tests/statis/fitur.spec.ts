@@ -30,7 +30,7 @@ test("demo statis: permintaan pembeli dibuat, terlihat oleh petani, lalu ditutup
   await page.reload();
   await expect(page.getByRole("listitem").filter({ hasText: barang })).toHaveCount(1);
 
-  await gantiPeran(page, "Petani");
+  await gantiPeran(page, "Cultivator Online");
   await menu(page, "Permintaan").click();
   await page.waitForURL(/\/petani\/permintaan\/$/);
   const dilihatPetani = page.getByRole("listitem").filter({ hasText: barang });
@@ -44,7 +44,7 @@ test("demo statis: permintaan pembeli dibuat, terlihat oleh petani, lalu ditutup
   await tegaskan(page, "Ya, tutup");
   await expect(page.getByRole("listitem").filter({ hasText: barang }).getByText("Ditutup", { exact: true })).toBeVisible();
 
-  await gantiPeran(page, "Petani");
+  await gantiPeran(page, "Cultivator Online");
   await menu(page, "Permintaan").click();
   await expect(page.getByRole("heading", { level: 1, name: "Permintaan pembeli" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: barang })).toHaveCount(0);

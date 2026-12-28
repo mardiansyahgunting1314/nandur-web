@@ -16,9 +16,9 @@ import type { Investment, LedgerEntry, Report, Tree } from "@/lib/types";
 const WARNA_POHON: Record<string, string> = { ALIVE: "#1D5B43", SICK: "#E3A92B", DEAD: "#B3372B", HARVESTED: "#7A4B2A", PLANNED: "#55655C" };
 
 const BERIKUTNYA: Record<string, string> = {
-  PENDING_PAYMENT: "Selesaikan pembayaran (simulasi) agar petani bisa mulai menanam.",
-  FUNDED: "Dana titipan sudah tercatat. Petani akan menanam dan mengirim laporan penanaman.",
-  PLANTING: "Petani sudah melaporkan penanaman. Tim NANDUR sedang meninjau laporannya.",
+  PENDING_PAYMENT: "Selesaikan pembayaran (simulasi) agar Cultivator Online bisa mulai menanam.",
+  FUNDED: "Dana titipan sudah tercatat. Cultivator Online akan menanam dan mengirim laporan penanaman.",
+  PLANTING: "Cultivator Online sudah melaporkan penanaman. Tim NANDUR sedang meninjau laporannya.",
   GROWING: "Pohon Anda sedang tumbuh. Laporan ukuran dan foto akan muncul berkala di bawah.",
   HARVESTED: "Pohon sudah dipanen. Hasilnya sedang dijual di Pasar; bagi hasil dicatat saat pembeli menerima barang.",
   COMPLETED: "Seluruh hasil panen sudah terjual dan bagi hasil sudah dicatat di buku dana.",
@@ -64,7 +64,7 @@ export async function layar(k: Konteks) {
         <span className="angka text-lumut">{inv.code}</span>
       </nav>
       {baru ? (
-        <div className="mt-4"><Pesan jenis="baik"><strong>Pembayaran (simulasi) tercatat.</strong> Dana titipan Anda sudah masuk dan petani mendapat tugas menanam.</Pesan></div>
+        <div className="mt-4"><Pesan jenis="baik"><strong>Pembayaran (simulasi) tercatat.</strong> Dana titipan Anda sudah masuk dan Cultivator Online mendapat tugas menanam.</Pesan></div>
       ) : null}
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -101,7 +101,7 @@ export async function layar(k: Konteks) {
 
       <section aria-labelledby="j-pohon" className="mt-10">
         <h2 id="j-pohon" className="text-xl">Peta pohon</h2>
-        <p className="mt-1 text-sm text-lumut">Tiap pohon punya kode sendiri. Titik muncul setelah petani mencatat lokasinya di kebun.</p>
+        <p className="mt-1 text-sm text-lumut">Tiap pohon punya kode sendiri. Titik muncul setelah Cultivator Online mencatat lokasinya di kebun.</p>
         <div className="mt-4">
           {!pohon.ok ? (
             <Gagal pesan={pohon.galat.message} ulang={`/penanam/investasi/${id}`} />
@@ -156,7 +156,7 @@ export async function layar(k: Konteks) {
         <h2 id="j-dana" className="text-xl">Dana</h2>
         <dl className="kartu mt-4 grid divide-garis sm:grid-cols-3 sm:divide-x">
           <div className="border-b border-garis p-4 sm:border-b-0"><dt className="text-xs font-semibold text-lumut">Total yang Anda bayar</dt><dd className="angka mt-1 font-display text-xl font-semibold text-daun-900">{rupiah(inv.total)}</dd><dd className="text-xs text-lumut">Termasuk biaya pengelolaan <span className="angka">{rupiah(inv.managementFee)}</span></dd></div>
-          <div className="border-b border-garis p-4 sm:border-b-0"><dt className="text-xs font-semibold text-lumut">Dana titipan tersisa</dt><dd className="angka mt-1 font-display text-xl font-semibold text-daun-900">{rupiah(inv.escrowBalance)}</dd><dd className="text-xs text-lumut">Belum dicairkan ke petani</dd></div>
+          <div className="border-b border-garis p-4 sm:border-b-0"><dt className="text-xs font-semibold text-lumut">Dana titipan tersisa</dt><dd className="angka mt-1 font-display text-xl font-semibold text-daun-900">{rupiah(inv.escrowBalance)}</dd><dd className="text-xs text-lumut">Belum dicairkan ke Cultivator Online</dd></div>
           <div className="p-4"><dt className="text-xs font-semibold text-lumut">Harga per pohon</dt><dd className="angka mt-1 font-display text-xl font-semibold text-daun-900">{rupiah(inv.unitPrice)}</dd><dd className="text-xs text-lumut">Dikunci saat memesan</dd></div>
         </dl>
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.4fr_1fr]">

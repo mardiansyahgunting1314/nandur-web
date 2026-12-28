@@ -11,7 +11,7 @@ export async function layar(k: Konteks) {
   return (
     <div className="wadah py-10">
       <JudulHalaman eyebrow="Admin" judul="Buku dana">
-        Setiap perpindahan dana tercatat di sini: dana titipan masuk, pencairan ke petani, komisi, dan bagi hasil. Semua masih simulasi.
+        Setiap perpindahan dana tercatat di sini: dana titipan masuk, pencairan ke Cultivator Online, komisi, dan bagi hasil. Semua masih simulasi.
       </JudulHalaman>
       <div className="mt-6">
         {!r.ok ? (

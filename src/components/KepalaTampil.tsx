@@ -31,7 +31,7 @@ const MENU: Record<Role | "TAMU", { href: string; teks: string }[]> = {
   ],
   ADMIN: [
     { href: "/admin", teks: "Ringkasan" },
-    { href: "/admin/petani", teks: "Petani" },
+    { href: "/admin/petani", teks: "Cultivator Online" },
     { href: "/admin/lahan", teks: "Lahan" },
     { href: "/admin/investasi", teks: "Investasi" },
     { href: "/admin/laporan", teks: "Laporan" },

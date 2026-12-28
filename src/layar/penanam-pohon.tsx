@@ -57,7 +57,7 @@ export async function layar(k: Konteks) {
               <p className="petunjuk angka">Koordinat: {t.lat.toFixed(5)}, {t.lng.toFixed(5)}</p>
             </>
           ) : (
-            <p className="kartu border-dashed !border-lumut p-5 text-sm text-lumut">Lokasi pohon ini belum dicatat. Petani mencatatnya saat menanam.</p>
+            <p className="kartu border-dashed !border-lumut p-5 text-sm text-lumut">Lokasi pohon ini belum dicatat. Cultivator Online mencatatnya saat menanam.</p>
           )}
         </div>
       </div>

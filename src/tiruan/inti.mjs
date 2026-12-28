@@ -196,7 +196,7 @@ export function buatBackend(opsi = {}) {
     const invs = db.investments.filter((i) => i.packageId === pkg.id && ['HARVESTED', 'COMPLETED'].includes(i.status));
     const farmerPart = Math.floor((net * pkg.shareFarmerPct) / 100); const pool = Math.floor((net * pkg.shareInvestorPct) / 100);
     const totalTrees = invs.reduce((s, i) => s + i.treeCount, 0); let paid = farmerPart;
-    ledger('PAYOUT_FARMER', farmerPart, { orderId: order.id, userId: pkg.farmerId, note: `Bagi hasil petani ${listing.title}`, at });
+    ledger('PAYOUT_FARMER', farmerPart, { orderId: order.id, userId: pkg.farmerId, note: `Bagi hasil Cultivator Online ${listing.title}`, at });
     for (const i of invs) {
       const part = Math.floor((pool * i.treeCount) / totalTrees); paid += part;
       ledger('PAYOUT_INVESTOR', part, { orderId: order.id, investmentId: i.id, userId: i.userId, note: `Bagi hasil penanam ${i.code}`, at });
@@ -357,7 +357,7 @@ export function buatBackend(opsi = {}) {
     demand('ONE_TIME', 'Kayu sengon', 'KAYU', 20, 'm³', null, 1000000, 'Kayu bulat, diameter minimal 25 cm, panjang 2,6 m.', 8);
     demand('REGULAR', 'Alpukat mentega', 'BUAH', 200, 'kg', 'Setiap bulan', 22000, 'Berat 300 sampai 500 gram per buah, matang pohon.', 3);
 
-    notify(penanam.id, 'Laporan baru dari kebun', `Petani mengirim laporan pengukuran untuk ${i1.code}.`, `/penanam/investasi/${i1.id}`, { at: days(-2) });
+    notify(penanam.id, 'Laporan baru dari kebun', `Cultivator Online mengirim laporan pengukuran untuk ${i1.code}.`, `/penanam/investasi/${i1.id}`, { at: days(-2) });
     notify(penanam.id, 'Pembayaran diterima', `Dana titipan ${i2.code} sudah tercatat (simulasi).`, `/penanam/investasi/${i2.id}`, { at: days(-3) });
     notify(penanam.id, 'Menunggu pembayaran', `Selesaikan pembayaran ${i3.code} agar pohon Anda bisa ditanam.`, `/penanam/investasi/${i3.id}`, { at: days(-1) });
     notify(penanam.id, 'Pohon sudah ditanam', `Semua pohon ${i1.code} sudah ditanam.`, `/penanam/investasi/${i1.id}`, { at: days(-104), readAt: days(-103) });
@@ -366,7 +366,7 @@ export function buatBackend(opsi = {}) {
     notify(petani.id, 'Dana dicairkan', `Pencairan tahap Tanam untuk ${i1.code} sudah dicatat.`, null, { at: days(-100), readAt: days(-99) });
     notify(pembeli.id, 'Pesanan dikirim', 'Pesanan kayu bulat sengon Anda sedang dalam perjalanan.', '/pembeli/pesanan', { at: days(-2) });
     notify(pembeli.id, 'Pesanan selesai', 'Terima kasih. Pesanan kayu sengon Anda sudah selesai.', '/pembeli/pesanan', { at: days(-40), readAt: days(-39) });
-    notify(admin.id, 'Petani baru menunggu verifikasi', 'Petani Contoh Dua mengirim data verifikasi.', '/admin/petani', { at: days(-2) });
+    notify(admin.id, 'Cultivator Online baru menunggu verifikasi', 'Petani Contoh Dua mengirim data verifikasi.', '/admin/petani', { at: days(-2) });
     notify(admin.id, 'Lahan baru diajukan', 'Lahan Poncokusumo menunggu tinjauan.', '/admin/lahan', { at: days(-2) });
     notify(admin.id, 'Laporan menunggu tinjauan', `Ada laporan pengukuran baru untuk ${i1.code}.`, '/admin/laporan', { at: days(-2), readAt: days(-1) });
   }
@@ -575,7 +575,7 @@ export function buatBackend(opsi = {}) {
     const up = db.uploads.find((x) => x.id === b.ktpUploadId); if (!up || up.ownerId !== c.user.id) throw E.validation({ ktpUploadId: 'Foto KTP tidak ditemukan. Unggah ulang.' });
     c.user.verification = { idNumber: b.idNumber, bankName: b.bankName, bankAccount: b.bankAccount, bankHolder: b.bankHolder, ktpUploadId: b.ktpUploadId };
     c.user.verificationStatus = 'PENDING'; c.user.rejectionReason = null;
-    for (const a of db.users.filter((u) => u.role === 'ADMIN')) notify(a.id, 'Petani baru menunggu verifikasi', `${c.user.name} mengirim data verifikasi.`, '/admin/petani');
+    for (const a of db.users.filter((u) => u.role === 'ADMIN')) notify(a.id, 'Cultivator Online baru menunggu verifikasi', `${c.user.name} mengirim data verifikasi.`, '/admin/petani');
     return vUser(c.user);
   });
 
@@ -746,7 +746,7 @@ export function buatBackend(opsi = {}) {
     const r = { id: nid('report'), clientId: b.clientId, investmentId: i.id, treeId: b.treeId ?? null, farmerId: c.user.id, activity: b.activity, occurredAt: b.occurredAt, notes: b.notes ?? '', heightCm: b.heightCm ?? null, diameterCm: b.diameterCm ?? null, condition: b.condition ?? null, leafCondition: b.leafCondition ?? null, stemCondition: b.stemCondition ?? null, hasFlower: !!b.hasFlower, hasFruit: !!b.hasFruit, inputName: b.inputName ?? null, inputDose: b.inputDose ?? null, lat: b.lat ?? null, lng: b.lng ?? null, photoIds: b.photoIds ?? [], status: 'SUBMITTED', reviewNote: null, recommendation: null, createdAt: now() };
     db.reports.push(r);
     if (r.activity === 'PENANAMAN' && i.status === 'FUNDED') i.status = 'PLANTING';
-    notify(i.userId, 'Laporan baru dari kebun', `Petani mengirim laporan untuk ${i.code}.`, `/penanam/investasi/${i.id}`);
+    notify(i.userId, 'Laporan baru dari kebun', `Cultivator Online mengirim laporan untuk ${i.code}.`, `/penanam/investasi/${i.id}`);
     return out(201, vReport(r));
   });
   R('PATCH', '/reports/:id', ['FARMER'], (c) => {
@@ -863,7 +863,7 @@ export function buatBackend(opsi = {}) {
       .num('shareInvestorPct', pct).num('shareFarmerPct', pct).num('sharePlatformPct', pct).num('projectionLowPerTree', { ...o, int: true, min: 0 }).num('projectionHighPerTree', { ...o, int: true, min: 0 }).str('description', { optional: true }).uuid('reservedForUserId', { optional: true });
     if (isUuid(b?.speciesId) && !db.species.some((x) => x.id === b.speciesId)) v.fail('speciesId', 'Jenis pohon tidak ditemukan.');
     if (isUuid(b?.landId) && !db.lands.some((x) => x.id === b.landId)) v.fail('landId', 'Lahan tidak ditemukan.');
-    if (isUuid(b?.farmerId) && !db.users.some((x) => x.id === b.farmerId && x.role === 'FARMER')) v.fail('farmerId', 'Petani tidak ditemukan.');
+    if (isUuid(b?.farmerId) && !db.users.some((x) => x.id === b.farmerId && x.role === 'FARMER')) v.fail('farmerId', 'Cultivator Online tidak ditemukan.');
     if (isUuid(b?.reservedForUserId) && !db.users.some((x) => x.id === b.reservedForUserId)) v.fail('reservedForUserId', 'Pengguna tidak ditemukan.');
     if (typeof b?.projectionLowPerTree === 'number' && typeof b?.projectionHighPerTree === 'number' && b.projectionLowPerTree > b.projectionHighPerTree) v.fail('projectionHighPerTree', 'Proyeksi tinggi harus lebih besar dari proyeksi rendah.');
     v.done();
@@ -890,7 +890,7 @@ export function buatBackend(opsi = {}) {
   R('POST', '/admin/packages/:id/publish', ADMIN, (c) => {
     const p = find(db.packages, c.params.id, 'Paket tanam'); if (p.status !== 'DRAFT') throw E.state('Paket ini sudah diterbitkan.');
     if (find(db.lands, p.landId).status !== 'VERIFIED') throw E.state('Lahan paket ini belum diverifikasi. Tinjau lahannya dulu.');
-    if (find(db.users, p.farmerId).verificationStatus !== 'VERIFIED') throw E.state('Petani paket ini belum diverifikasi. Verifikasi petaninya dulu.');
+    if (find(db.users, p.farmerId).verificationStatus !== 'VERIFIED') throw E.state('Cultivator Online paket ini belum diverifikasi. Verifikasi Cultivator Online-nya dulu.');
     if (p.shareInvestorPct + p.shareFarmerPct + p.sharePlatformPct !== 100) throw E.state('Jumlah bagi hasil harus tepat 100%. Perbaiki angkanya dulu.');
     p.status = 'OPEN';
     return vPackage(p);
@@ -918,7 +918,7 @@ export function buatBackend(opsi = {}) {
   R('GET', '/admin/reports', ADMIN, (c) => page(newest(db.reports.filter((r) => !c.query.status || r.status === c.query.status)), c.query, vReport));
   R('POST', '/admin/reports/:id/review', ADMIN, (c) => {
     const r = find(db.reports, c.params.id, 'Laporan'); const b = check(c.body).oneOf('status', ['APPROVED', 'NEEDS_REVISION']).str('reviewNote', { optional: true }).str('recommendation', { optional: true }).done();
-    if (b.status === 'NEEDS_REVISION' && !b.reviewNote?.trim()) throw E.validation({ reviewNote: 'Tulis apa yang perlu diperbaiki petani.' });
+    if (b.status === 'NEEDS_REVISION' && !b.reviewNote?.trim()) throw E.validation({ reviewNote: 'Tulis apa yang perlu diperbaiki Cultivator Online.' });
     if (r.status !== 'SUBMITTED') throw E.state('Laporan ini sudah ditinjau.');
     r.status = b.status; r.reviewNote = b.reviewNote ?? null; r.recommendation = b.recommendation ?? null;
     const i = find(db.investments, r.investmentId);
@@ -953,7 +953,7 @@ export function buatBackend(opsi = {}) {
   function petaniDemo(c) {
     if (!modeDemo) throw E.notFound('Alamat');
     if (!c.user) throw E.unauth();
-    if (!c.user.demo || c.user.role !== 'FARMER') throw E.forbidden('Tindakan contoh ini hanya tersedia untuk akun contoh petani.');
+    if (!c.user.demo || c.user.role !== 'FARMER') throw E.forbidden('Tindakan contoh ini hanya tersedia untuk akun contoh Cultivator Online.');
   }
   const fotoContoh = () => { const u = db.uploads.find((x) => x.id === sid(K.upload, 5) && x.visibility === 'PUBLIC') ?? db.uploads.find((x) => x.visibility === 'PUBLIC'); return u ? [u.id] : []; };
   // Demo saja: POST /demo/sample-report { investmentId } -> Report (201), lewat POST /reports.
@@ -1063,6 +1063,10 @@ export function buatBackend(opsi = {}) {
       counters = s.counters;
       // Data yang tersimpan sebelum login contoh diganti: ikut login terbaru, data lain tidak berubah.
       for (const u of db.users) if (u.demo) { u.password = hashSandi(PASSWORD); if (u.role === 'INVESTOR') u.email = EMAIL_CONTOH; }
+      // Teks lama bawaan sistem memakai sebutan "Petani" untuk pelaksana budidaya; sekarang Cultivator Online.
+      const sebutan = (t) => typeof t === 'string' ? t.replace(/^Petani (?=mengirim laporan|baru menunggu)/, 'Cultivator Online ').replace(/^Bagi hasil petani(?= )/, 'Bagi hasil Cultivator Online') : t;
+      for (const n of db.notifications) { n.title = sebutan(n.title); n.body = sebutan(n.body); }
+      for (const l of db.ledger) l.note = sebutan(l.note);
       return true;
     } catch { return false; }
   }

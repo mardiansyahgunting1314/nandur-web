@@ -83,7 +83,7 @@ export function FormPermintaan() {
       }}
     >
       {galat ? <Pesan jenis="gagal">{galat}</Pesan> : null}
-      {selesai ? <Pesan jenis="baik">Permintaan dibuat. Petani sekarang bisa melihatnya.</Pesan> : null}
+      {selesai ? <Pesan jenis="baik">Permintaan dibuat. Cultivator Online sekarang bisa melihatnya.</Pesan> : null}
 
       <div>
         <label htmlFor="commodity" className="label">Apa yang Anda cari?</label>

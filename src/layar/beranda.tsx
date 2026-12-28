@@ -11,12 +11,22 @@ import type { Package, PublicStats, Species } from "@/lib/types";
 const LANGKAH = [
   {
     judul: "Tanam",
-    isi: "Pilih paket: jenis pohon, lokasi lahan, dan petani yang merawatnya. Atur jumlah pohon, lalu lihat rincian biayanya sebelum setuju.",
-    bukti: "Biaya dihitung server dan ditampilkan utuh sebelum Anda setuju.",
+    isi: "Pilih paket: jenis pohon, lokasi lahan, dan Cultivator Online yang merawatnya. Lalu tentukan jumlah pohonnya.",
+    bukti: "Setiap paket menampilkan harga per pohon dan porsi bagi hasilnya.",
+  },
+  {
+    judul: "Pilih pola budidaya",
+    isi: "Bibit mengikuti jenis pohon di paket. Anda memilih jarak tanam, pupuk, tingkat perawatan, dan cara panennya, atau cukup pakai anjuran kami.",
+    bukti: "Rincian biaya mengikuti pilihan Anda dan tampil utuh sebelum Anda setuju.",
+  },
+  {
+    judul: "Penugasan ke Cultivator Online",
+    isi: "Setelah Anda membayar, kegiatan budidaya seperti menanam dan memupuk ditugaskan kepada Cultivator Online, tim pelaksana dengan standar kompetensi tertentu. Timnya bisa perorangan, Kelompok Tani, Gapoktan, atau koperasi.",
+    bukti: "Setiap tugas punya petunjuk dan tenggat, dan dilaporkan dengan foto.",
   },
   {
     judul: "Monitoring",
-    isi: "Tiap pohon punya kode dan titik di peta. Petani mengirim foto dan ukuran dari kebun, lalu tim NANDUR meninjaunya.",
+    isi: "Tiap pohon punya kode dan titik di peta. Cultivator Online mengirim foto dan ukuran dari kebun, lalu tim NANDUR meninjaunya.",
     bukti: "Anda melihat laporan yang sama dengan yang ditinjau tim.",
   },
   {
@@ -35,9 +45,9 @@ const PERAN = [
   },
   {
     peran: "FARMER",
-    nama: "Petani",
-    isi: "Punya lahan dan keahlian. Butuh modal, tugas yang jelas, dan pembeli.",
-    aksi: "Daftar sebagai petani",
+    nama: "Cultivator Online",
+    isi: "Perorangan, Kelompok Tani, Gapoktan, atau koperasi yang ahli budidaya. Petani pemilik lahan juga bisa mendaftar.",
+    aksi: "Daftar sebagai Cultivator Online",
   },
   {
     peran: "BUYER",
@@ -61,8 +71,8 @@ export async function layar(k: Konteks) {
         <div className="kaca-tebal buram flex flex-col justify-center p-6 sm:p-10">
           <h1 className="text-3xl md:text-4xl">Tanam pohon di lahan petani. Pantau tumbuhnya dari rumah.</h1>
           <p className="mt-4 max-w-xl text-lg text-lumut">
-            Anda memilih jenis pohon dan lokasinya. Petani menanam dan melapor dari kebun. Saat panen terjual,
-            hasilnya dibagi antara Anda, petani, dan NANDUR.
+            Anda memilih jenis pohon dan lokasinya. Cultivator Online menanam dan melapor dari kebun. Saat panen terjual,
+            hasilnya dibagi antara Anda, Cultivator Online, dan NANDUR.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/paket" className="tombol tombol-utama min-h-[52px] px-6">
@@ -101,7 +111,7 @@ export async function layar(k: Konteks) {
             <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
               {[
                 ["Pohon tertanam", angka(statistik.data.treesPlanted)],
-                ["Petani mitra", angka(statistik.data.farmers)],
+                ["Cultivator Online", angka(statistik.data.farmers)],
                 ["Luas lahan", `${angka(statistik.data.hectares, 1)} ha`],
                 ["Provinsi", angka(statistik.data.provinces)],
               ].map(([nama, nilai]) => (
@@ -115,7 +125,7 @@ export async function layar(k: Konteks) {
             <p className="text-sm text-daun-100">Angka terkini belum bisa dimuat.</p>
           )}
           {statistik.ok && k.demo ? (
-            <p className="mt-4 text-sm text-daun-100">Angka ini, juga paket dan petani di bawah, adalah data contoh.</p>
+            <p className="mt-4 text-sm text-daun-100">Angka ini, juga paket dan Cultivator Online di bawah, adalah data contoh.</p>
           ) : null}
         </div>
       </section>
@@ -124,7 +134,7 @@ export async function layar(k: Konteks) {
         <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
           <div className="kaca-tebal p-6 sm:p-8">
             <p className="eyebrow">Cara kerja</p>
-            <h2 className="mt-1 text-2xl">Tiga hal yang Anda lakukan</h2>
+            <h2 className="mt-1 text-2xl">Lima hal dari tanam sampai panen</h2>
             <ol className="mt-6">
               {LANGKAH.map((l, i) => (
                 <li key={l.judul} className="relative grid grid-cols-[3rem_1fr] gap-4 pb-8 last:pb-0">
@@ -149,7 +159,7 @@ export async function layar(k: Konteks) {
               Ke mana uang Anda pergi
             </h2>
             <p className="mt-2 text-sm text-daun-100">
-              Uang Anda menjadi dana titipan. Dana tidak langsung diserahkan ke petani, melainkan dicairkan dalam
+              Uang Anda menjadi dana titipan. Dana tidak langsung diserahkan ke Cultivator Online, melainkan dicairkan dalam
               tiga tahap, dan hanya setelah laporan dari kebun disetujui.
             </p>
             <ol className="mt-5 flex gap-1 text-daun-900" aria-label="Tahap pencairan dana titipan">
@@ -191,7 +201,7 @@ export async function layar(k: Konteks) {
               <Pesan jenis="gagal">Paket tanam belum bisa dimuat. {paket.galat.message}</Pesan>
             ) : paket.data.length === 0 ? (
               <Kosong judul="Belum ada paket yang dibuka">
-                Paket baru muncul setelah lahan dan petaninya lolos pemeriksaan. Silakan kembali lagi nanti.
+                Paket baru muncul setelah lahan dan Cultivator Online-nya lolos pemeriksaan. Silakan kembali lagi nanti.
               </Kosong>
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

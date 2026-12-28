@@ -22,7 +22,7 @@ export async function layar(k: Konteks) {
         judul={`Halo, ${user.name}`}
         aksi={<Link href="/paket" className="tombol tombol-utama">Tanam pohon lagi</Link>}
       >
-        Kebun Anda dalam satu halaman: dana, pohon, dan kabar terbaru dari petani. Ingin tahu cara pohon dirawat? Baca{" "}
+        Kebun Anda dalam satu halaman: dana, pohon, dan kabar terbaru dari Cultivator Online. Ingin tahu cara pohon dirawat? Baca{" "}
         <Link href="/panduan" className="tautan">panduan perawatan</Link>.
       </JudulHalaman>
 

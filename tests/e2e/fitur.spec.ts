@@ -26,7 +26,7 @@ test("permintaan pembeli: buat, terlihat oleh petani, lalu ditutup", async ({ pa
   await expect(milikSaya.getByText("Dibuka", { exact: true })).toBeVisible();
   await expect(milikSaya.getByText("Rutin: Setiap bulan")).toBeVisible();
 
-  await gantiPeran(page, "Petani");
+  await gantiPeran(page, "Cultivator Online");
   await menu(page, "Permintaan").click();
   await page.waitForURL("**/petani/permintaan");
   const dilihatPetani = page.getByRole("listitem").filter({ hasText: barang });
@@ -42,7 +42,7 @@ test("permintaan pembeli: buat, terlihat oleh petani, lalu ditutup", async ({ pa
   await expect(ditutup.getByText("Ditutup", { exact: true })).toBeVisible();
   await expect(ditutup.getByRole("button", { name: "Tutup permintaan" })).toHaveCount(0);
 
-  await gantiPeran(page, "Petani");
+  await gantiPeran(page, "Cultivator Online");
   await page.goto("/petani/permintaan");
   await expect(page.getByRole("heading", { level: 1, name: "Permintaan pembeli" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: barang })).toHaveCount(0);

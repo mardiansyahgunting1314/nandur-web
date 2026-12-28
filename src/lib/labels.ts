@@ -4,7 +4,7 @@
 const PETA = {
   role: {
     INVESTOR: "Penanam",
-    FARMER: "Petani",
+    FARMER: "Cultivator Online",
     BUYER: "Pembeli",
     ADMIN: "Admin",
   },
@@ -80,11 +80,11 @@ const PETA = {
   ledger: {
     DEPOSIT: "Dana titipan masuk",
     MANAGEMENT_FEE: "Biaya pengelolaan",
-    RELEASE_TO_FARMER: "Pencairan ke petani",
+    RELEASE_TO_FARMER: "Pencairan ke Cultivator Online",
     REFUND: "Pengembalian dana",
     SALE_COMMISSION: "Komisi penjualan",
     PAYOUT_INVESTOR: "Bagi hasil penanam",
-    PAYOUT_FARMER: "Bagi hasil petani",
+    PAYOUT_FARMER: "Bagi hasil Cultivator Online",
     PAYOUT_PLATFORM: "Bagi hasil NANDUR",
   },
   milestone: {

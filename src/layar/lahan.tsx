@@ -20,10 +20,10 @@ export async function layar(k: Konteks) {
   const petani = user.role === "FARMER";
   return (
     <div className="wadah py-10">
-      <JudulHalaman eyebrow={petani ? "Petani" : "Penanam"} judul="Lahan saya" aksi={<Link href="/lahan/baru" className="tombol tombol-utama">Tambah lahan</Link>}>
+      <JudulHalaman eyebrow={petani ? "Cultivator Online" : "Penanam"} judul="Lahan saya" aksi={<Link href="/lahan/baru" className="tombol tombol-utama">Tambah lahan</Link>}>
         {petani
           ? "Daftarkan lahan yang Anda kelola. Setelah diperiksa admin, lahan bisa dipakai untuk paket tanam sebagai lahan mitra."
-          : "Punya lahan sendiri? Daftarkan di sini supaya bisa ditanami dan dirawat petani mitra NANDUR."}
+          : "Punya lahan sendiri? Daftarkan di sini supaya bisa ditanami dan dirawat Cultivator Online NANDUR."}
       </JudulHalaman>
       <div className="mt-6 space-y-4">
         {pesan ? <Pesan jenis="baik">{pesan}</Pesan> : null}
