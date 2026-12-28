@@ -776,7 +776,7 @@ export function buatBackend(opsi = {}) {
     return { activeInvestments: farmerInvs(c.user).filter((i) => ['FUNDED', 'PLANTING', 'GROWING', 'HARVESTED'].includes(i.status)).length, openTasks: tasks.length, overdueTasks: tasks.filter((t) => t.dueDate < now()).length,
       reportsNeedingRevision: db.reports.filter((r) => r.farmerId === c.user.id && r.status === 'NEEDS_REVISION').length, totalReleased: db.ledger.filter((e) => e.type === 'RELEASE_TO_FARMER' && e.userId === c.user.id).reduce((s, e) => s + e.amount, 0) };
   });
-  R('GET', '/tasks', ['FARMER'], (c) => page(db.tasks.filter((t) => t.farmerId === c.user.id && (!c.query.status || t.status === c.query.status)).sort((a, b) => (a.dueDate > b.dueDate ? 1 : -1)), c.query, vTask));
+  R('GET', '/tasks', ['FARMER', 'INVESTOR'], (c) => page(db.tasks.filter((t) => (c.user.role === 'INVESTOR' ? find(db.investments, t.investmentId).userId : t.farmerId) === c.user.id && (!c.query.status || t.status === c.query.status)).sort((a, b) => (a.dueDate > b.dueDate ? 1 : -1)), c.query, vTask));
   R('POST', '/tasks/:id/done', ['FARMER'], (c) => {
     const t = find(db.tasks, c.params.id, 'Tugas'); if (t.farmerId !== c.user.id) throw E.forbidden('Tugas ini bukan milik Anda.');
     t.status = 'DONE'; return vTask(t);
