@@ -18,6 +18,7 @@ export function KakiSitus({ contoh = false }: { contoh?: boolean }) {
             <li><Link className="tautan" href="/pohon">Jenis pohon</Link></li>
             <li><Link className="tautan" href="/pasar">Pasar hasil panen</Link></li>
             <li><Link className="tautan" href="/daftar">Daftar</Link></li>
+            <li><Link className="tautan" href="/#aplikasi">Unduh aplikasi Android</Link></li>
           </ul>
         </nav>
         <div className="text-sm text-lumut">

@@ -8,6 +8,8 @@ Web ini hanya antarmuka. Semua data dan semua hitungan uang berasal dari [NANDUR
 
 **Coba langsung di peramban: <https://mardiansyahgunting1314.github.io/nandur-web/>** (demo statis, lihat [Demo statis di GitHub Pages](#demo-statis-di-github-pages)).
 
+**Aplikasi Android:** [unduh APK v0.3.2](https://github.com/mardiansyahgunting1314/nandur-web/releases/download/aplikasi-v0.3.2/nandur-v0.3.2.apk) (Android 7.0 atau lebih baru). Saat ada versi baru, terbitkan APK-nya di rilis repo ini dan perbarui `src/lib/aplikasi.ts`.
+
 ![Beranda NANDUR](docs/screenshots/beranda.png)
 
 ## Yang bisa dicoba

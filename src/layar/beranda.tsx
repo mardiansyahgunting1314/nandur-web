@@ -4,6 +4,7 @@ import { IlustrasiMedan } from "@/components/IlustrasiMedan";
 import { KartuPaket } from "@/components/KartuPaket";
 import { Kosong, Pesan } from "@/components/Keadaan";
 import { ProfilKetinggian } from "@/components/ProfilKetinggian";
+import { UnduhAplikasi } from "@/components/UnduhAplikasi";
 import { angka } from "@/lib/format";
 import { berandaPeran } from "@/lib/redirect";
 import { PILIHAN_PERAN } from "@/lib/pilihan-peran";
@@ -78,7 +79,12 @@ export async function layar(k: Konteks) {
               </a>
             )}
           </div>
-          <p className="mt-5 max-w-xl text-sm text-lumut">Proyeksi hasil berupa rentang dan tidak dijamin.</p>
+          <p className="mt-4">
+            <a href="#aplikasi" className="tautan">
+              Unduh aplikasi Android
+            </a>
+          </p>
+          <p className="mt-4 max-w-xl text-sm text-lumut">Proyeksi hasil berupa rentang dan tidak dijamin.</p>
         </div>
           {jenis.ok && jenis.data.length > 0 ? (
             <ProfilKetinggian jenis={jenis.data} />
@@ -202,6 +208,8 @@ export async function layar(k: Konteks) {
           </div>
         </div>
       </section>
+
+      <UnduhAplikasi />
 
       {!user ? (
         <section aria-labelledby="judul-peran" className="kaca-tebal p-6 sm:p-8">
