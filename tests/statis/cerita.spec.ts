@@ -65,7 +65,7 @@ test("demo statis: cerita lengkap tanpa server", async ({ page }) => {
   expect((await page.request.get(ikon as string)).status()).toBe(200);
 
   // Aplikasi Android bisa diunduh dari beranda
-  await expect(page.getByRole("link", { name: /^Unduh APK/ })).toHaveAttribute("href", /\/nandur-web\/releases\/download\/aplikasi-v[\d.]+\/nandur-v[\d.]+\.apk$/);
+  await expect(page.getByRole("link", { name: /^Unduh APK/ })).toHaveAttribute("href", /\/nandur-mobile\/releases\/download\/v[\d.]+\/nandur-v[\d.]+\.apk$/);
 
   // Halaman publik: jenis pohon dan pasar
   await page.goto(alamat("/pohon/"));
