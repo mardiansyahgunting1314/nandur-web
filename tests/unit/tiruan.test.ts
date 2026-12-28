@@ -4,7 +4,7 @@ import { buatBackend, VERSI_KEADAAN } from "@/tiruan/inti.mjs";
 type Auth = { data: { accessToken: string; user: { role: string; demo?: boolean } } };
 
 function masuk(b: ReturnType<typeof buatBackend>) {
-  const r = b.tangani({ method: "POST", jalur: "/auth/login", body: { email: "demo@nandor.com", password: "password123" } });
+  const r = b.tangani({ method: "POST", jalur: "/auth/login", body: { email: "demo@nandur.com", password: "user123" } });
   expect(r.status).toBe(200);
   return (r.body as Auth).data;
 }
@@ -37,6 +37,16 @@ describe("backend contoh (dipakai mock kontrak dan demo statis)", () => {
     expect((r.body as { data: unknown[] }).data.length).toBeGreaterThan(0);
   });
 
+  it("simpanan dari login contoh lama: login baru berlaku, data lain tetap", () => {
+    const b = buatBackend();
+    b.tangani({ method: "PATCH", jalur: "/me", token: masuk(b).accessToken, body: { name: "Penanam Uji" } });
+    const lama = b.ekspor() as unknown as { db: { users: { email: string; password: string; demo: boolean }[] } };
+    for (const u of lama.db.users) if (u.demo) u.password = "lama";
+    lama.db.users.find((u) => u.email === "demo@nandur.com")!.email = "lama@contoh.test";
+    const b2 = buatBackend({ keadaan: lama as never });
+    expect(masuk(b2).user).toMatchObject({ role: "INVESTOR", name: "Penanam Uji" });
+  });
+
   it("atur() mengembalikan data awal", () => {
     const b = buatBackend();
     const a = masuk(b);
@@ -51,7 +61,7 @@ describe("backend contoh (dipakai mock kontrak dan demo statis)", () => {
     const ktp = "00000000-0000-4000-8016-000000000001";
     expect(b.berkasPublik(ktp, null)).toBeNull();
     expect(b.berkasPublik(ktp, masuk(b).accessToken)).toBeNull();
-    const admin = b.tangani({ method: "POST", jalur: "/auth/login", body: { email: "admin@nandur.test", password: "password123" } });
+    const admin = b.tangani({ method: "POST", jalur: "/auth/login", body: { email: "admin@nandur.test", password: "user123" } });
     expect(b.berkasPublik(ktp, (admin.body as Auth).data.accessToken)).not.toBeNull();
   });
 });

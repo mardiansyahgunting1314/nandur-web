@@ -64,7 +64,7 @@ test("cerita demo: tanam, lapor, cairkan, pantau, jual, bagi hasil", async ({ pa
     cookie: document.cookie,
   }));
   expect(bocor.kunci.filter((k) => k !== "nandur:catatan")).toEqual([]);
-  expect(bocor.isi).not.toMatch(/eyJ[A-Za-z0-9_-]{10,}|accessToken|refreshToken|password123/);
+  expect(bocor.isi).not.toMatch(/eyJ[A-Za-z0-9_-]{10,}|accessToken|refreshToken|user123/);
   expect(bocor.cookie).not.toContain("nandur_");
 
   // 2. Petani melapor penanaman (aplikasi mobile; di sini lewat API)

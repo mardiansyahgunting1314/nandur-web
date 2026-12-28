@@ -7,9 +7,9 @@
  * Uint8Array, btoa/atob, Date, Math, JSON, dan globalThis.crypto.
  *
  * ID contoh selalu sama: 00000000-0000-4000-8KKK-00000000000N (KKK = jenis, N = urutan)
- *   Pengguna (001): 1 admin@nandur.test, 2 demo@nandor.com (INVESTOR), 3 petani@nandur.test,
+ *   Pengguna (001): 1 admin@nandur.test, 2 demo@nandur.com (INVESTOR), 3 petani@nandur.test,
  *                   4 pembeli@nandur.test (keempatnya demo: true), 5 petani2@nandur.test (PENDING, bukan demo)
- *                   sandi semua akun: password123
+ *                   sandi semua akun: user123
  *   Jenis pohon (002): 1 sengon, 2 jati, 3 mahoni, 4 durian, 5 alpukat, 6 kopi-arabika
  *   Panduan (003): 1..8
  *   Lahan (004): 1 Cianjur VERIFIED, 2 Wonosobo VERIFIED, 3 Lampung Timur VERIFIED,
@@ -38,7 +38,8 @@ const KODE_MAKS_COBA = 5;
 const BATAS_JENDELA = 15 * 60 * 1000;
 const BATAS_MINTA_KODE = 5;
 const BATAS_COBA_ATUR = 15;
-const PASSWORD = 'password123';
+const EMAIL_CONTOH = 'demo@nandur.com';
+const PASSWORD = 'user123';
 
 // ---------- bantuan yang jalan di Node dan peramban ----------
 function keB64(bytes) {
@@ -238,7 +239,7 @@ export function buatBackend(opsi = {}) {
     counters = {};
     const user = (name, email, phone, role, verificationStatus, demo) => { const u = { id: nid('user'), name, email, phone, role, verificationStatus, createdAt: days(-200), password: hashSandi(PASSWORD), verification: null, rejectionReason: null, demo }; db.users.push(u); return u; };
     const admin = user('Admin Nandur', 'admin@nandur.test', '081200000001', 'ADMIN', 'VERIFIED', true);
-    const penanam = user('Penanam Contoh', 'demo@nandor.com', '081200000002', 'INVESTOR', 'VERIFIED', true);
+    const penanam = user('Penanam Contoh', EMAIL_CONTOH, '081200000002', 'INVESTOR', 'VERIFIED', true);
     const petani = user('Petani Contoh', 'petani@nandur.test', '081200000003', 'FARMER', 'VERIFIED', true);
     const pembeli = user('Pembeli Contoh', 'pembeli@nandur.test', '081200000004', 'BUYER', 'VERIFIED', true);
     const petani2 = user('Petani Contoh Dua', 'petani2@nandur.test', '081200000005', 'FARMER', 'PENDING', false);
@@ -1060,6 +1061,8 @@ export function buatBackend(opsi = {}) {
       auth = { access: new Map(s.auth.access), refresh: new Map(s.auth.refresh), families: new Map(s.auth.families), kode: new Map(kode), batas: new Map(Array.isArray(s.auth.batas) ? s.auth.batas.filter((e) => Array.isArray(e) && typeof e[0] === 'string' && objek(e[1])) : []) };
       stats = { refreshCalls: Number(s.stats.refreshCalls) || 0, reuseDetected: Number(s.stats.reuseDetected) || 0 };
       counters = s.counters;
+      // Data yang tersimpan sebelum login contoh diganti: ikut login terbaru, data lain tidak berubah.
+      for (const u of db.users) if (u.demo) { u.password = hashSandi(PASSWORD); if (u.role === 'INVESTOR') u.email = EMAIL_CONTOH; }
       return true;
     } catch { return false; }
   }

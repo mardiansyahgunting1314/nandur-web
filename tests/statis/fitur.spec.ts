@@ -121,10 +121,10 @@ test("demo statis: akun demo tidak bisa mengganti kata sandi, dan menu debug ama
   const salinan = await page.evaluate(() => navigator.clipboard.readText());
   expect(salinan).toContain("Info diagnostik NANDUR");
   expect(salinan).toContain("Peran aktif: Penanam");
-  expect(salinan.toLowerCase()).not.toContain("password123"); // jalur /auth/change-password boleh tampil; isi kata sandi tidak
+  expect(salinan.toLowerCase()).not.toContain("user123"); // jalur /auth/change-password boleh tampil; isi kata sandi tidak
   expect(salinan).not.toMatch(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i);
   expect(salinan).not.toMatch(/\b[A-Za-z0-9_-]{32,}\b/);
   const isi = await page.getByRole("main").innerText();
-  expect(isi).not.toContain("demo@nandor.com");
+  expect(isi).not.toContain("demo@nandur.com");
   harusBersih(c);
 });

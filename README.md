@@ -47,7 +47,7 @@ Web membutuhkan API. Ada dua pilihan:
 
 Akun demo adalah **data contoh** yang hanya ada bila API dijalankan dalam mode demo (`DEMO_MODE=true`). Di luar mode demo akun ini tidak ada.
 
-- Email `demo@nandor.com`, sandi `password123`, atau tekan **Masuk dengan akun demo** di halaman Masuk.
+- Email `demo@nandur.com`, sandi `user123`, atau tekan **Masuk dengan akun demo** di halaman Masuk.
 - Setelah masuk, pita **Ganti peran** di atas halaman memindahkan Anda ke akun contoh Penanam, Petani, Pembeli, atau Admin tanpa mengetik sandi.
 
 Tombol "Masuk dengan akun demo" tampil saat `npm run dev`. Pada build produksi tombol itu mati, kecuali `NANDUR_DEMO_ACCOUNTS=true` diisi dengan sengaja.
@@ -65,7 +65,7 @@ Tombol "Masuk dengan akun demo" tampil saat `npm run dev`. Pada build produksi t
 
 Alamat: <https://mardiansyahgunting1314.github.io/nandur-web/>. Diterbitkan ulang otomatis setiap ada push ke `main` oleh [.github/workflows/pages.yml](.github/workflows/pages.yml); bila lint, periksa tipe, tes unit, atau cerita demo gagal, penerbitan tidak berjalan.
 
-API NANDUR belum di-hosting. Karena itu ada target build kedua: demo yang seluruhnya berjalan di peramban, tanpa server. Layar, tampilan, dan teksnya sama dengan aplikasi sungguhan karena keduanya memakai kode layar yang sama (`src/layar`). Masuk dengan tombol **Masuk dengan akun demo** (atau `demo@nandor.com` / `password123`), lalu pakai **Ganti peran** di pita atas.
+API NANDUR belum di-hosting. Karena itu ada target build kedua: demo yang seluruhnya berjalan di peramban, tanpa server. Layar, tampilan, dan teksnya sama dengan aplikasi sungguhan karena keduanya memakai kode layar yang sama (`src/layar`). Masuk dengan tombol **Masuk dengan akun demo** (atau `demo@nandur.com` / `user123`), lalu pakai **Ganti peran** di pita atas.
 
 Bedanya dengan aplikasi sungguhan:
 

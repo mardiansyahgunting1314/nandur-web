@@ -6,7 +6,7 @@ import type { JawabanTiruan as Jawaban } from "@/tiruan/inti.mjs";
 import { bukaSesi, panggil, sesiHabis, tokenSegarKini, tutupSesi, unggahBerkas, mulaiUlang } from "./backend";
 
 // Sama dengan akun demo di server (docs/KONTRAK-API.md, "Mode demo"). Data fiktif.
-const AKUN_DEMO = { email: "demo@nandor.com", password: "password123" };
+const AKUN_DEMO = { email: "demo@nandur.com", password: "user123" };
 
 type Amplop = { data?: unknown; error?: { code?: string; message?: string; details?: unknown } };
 

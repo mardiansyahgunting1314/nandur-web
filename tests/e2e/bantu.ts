@@ -10,7 +10,7 @@ const PNG = Buffer.from(
 );
 
 /** Klien API langsung, hanya untuk memerankan petani (yang di dunia nyata memakai aplikasi mobile). */
-export async function masukApi(email: string, password = "password123") {
+export async function masukApi(email: string, password = "user123") {
   const res = await fetch(`${API}/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json" },

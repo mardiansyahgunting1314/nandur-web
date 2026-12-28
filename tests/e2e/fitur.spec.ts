@@ -81,7 +81,7 @@ test("akun: profil tampil, dan akun demo tidak bisa mengganti kata sandi", async
   await page.getByRole("banner").getByRole("link", { name: "Profil" }).click();
   await page.waitForURL("**/akun");
   await expect(page.getByRole("heading", { level: 1, name: "Akun saya" })).toBeVisible();
-  await expect(page.getByText("demo@nandor.com")).toBeVisible();
+  await expect(page.getByText("demo@nandur.com")).toBeVisible();
   // Akun bersama: satu penjelasan, dan formulir kata sandi disembunyikan
   await page.getByRole("navigation", { name: "Bagian akun" }).getByRole("link", { name: "Keamanan" }).click();
   await page.waitForURL(/\/akun\/keamanan\/?$/);
@@ -111,14 +111,14 @@ test("menu debug: versi, tes koneksi, catatan, dan salinan tanpa data rahasia", 
   expect(salinan).toContain("Info diagnostik NANDUR");
   expect(salinan).toMatch(/Versi: \d+\.\d+\.\d+/);
   expect(salinan).toContain("Peran aktif: Penanam");
-  expect(salinan.toLowerCase()).not.toContain("password123"); // jalur /auth/change-password boleh tampil; isi kata sandi tidak
+  expect(salinan.toLowerCase()).not.toContain("user123"); // jalur /auth/change-password boleh tampil; isi kata sandi tidak
   expect(salinan).not.toMatch(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i);
   expect(salinan).not.toMatch(/eyJ[A-Za-z0-9_-]{10,}/);
   expect(salinan).not.toMatch(/\b[A-Za-z0-9_-]{32,}\b/);
   // Halaman debug sendiri juga tidak menampilkan email atau token.
   const isi = await page.getByRole("main").innerText();
-  expect(isi).not.toContain("demo@nandor.com");
-  expect(isi.toLowerCase()).not.toContain("password123");
+  expect(isi).not.toContain("demo@nandur.com");
+  expect(isi.toLowerCase()).not.toContain("user123");
 
   await page.getByRole("button", { name: "Hapus catatan" }).click();
   await expect(page.getByText("Belum ada catatan.", { exact: false })).toBeVisible();

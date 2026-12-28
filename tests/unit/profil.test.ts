@@ -64,8 +64,8 @@ describe("profil", () => {
 
   it("akun bersama hanya melihat sesi ini dan tidak bisa mengeluarkan yang lain", () => {
     const b = buatBackend();
-    const satu = masuk(b, UA_MAC, "demo@nandor.com", "password123");
-    masuk(b, UA_HP, "demo@nandor.com", "password123");
+    const satu = masuk(b, UA_MAC, "demo@nandur.com", "user123");
+    masuk(b, UA_HP, "demo@nandur.com", "user123");
     const s = data<Sesi[]>(b.tangani({ method: "GET", jalur: "/me/sessions", token: satu.accessToken }));
     expect(s).toHaveLength(1);
     expect(s[0].current).toBe(true);
@@ -86,7 +86,7 @@ describe("profil", () => {
 
   it.each([true, false])("saklar dana %s menentukan apakah kabar pembayaran dibuat", (funds) => {
     const b = buatBackend();
-    const token = masuk(b, UA_MAC, "demo@nandor.com", "password123").accessToken;
+    const token = masuk(b, UA_MAC, "demo@nandur.com", "user123").accessToken;
     const kabar = () => data<{ title: string }[]>(b.tangani({ method: "GET", jalur: "/notifications?pageSize=100", token })).filter((n) => n.title === "Pembayaran diterima").length;
     b.tangani({ method: "PATCH", jalur: "/me/preferences", token, body: { funds } });
     const sebelum = kabar();

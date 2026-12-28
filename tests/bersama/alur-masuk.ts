@@ -113,7 +113,7 @@ export async function alurMasuk(page: Page, alamat: (jalur: string) => string, p
   await page.getByRole("button", { name: "Keluar" }).click();
   await page.waitForURL(pola("/"));
   await page.goto(alamat("/lupa-sandi"));
-  await page.getByLabel("Email").fill("demo@nandor.com");
+  await page.getByLabel("Email").fill("demo@nandur.com");
   await page.getByRole("button", { name: "Kirim kode" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText("Kata sandi akun bersama ini tidak bisa diubah");
 }

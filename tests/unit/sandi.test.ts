@@ -45,23 +45,23 @@ describe("lupa kata sandi", () => {
   it("tanpa mode demo: 503 EMAIL_NOT_CONFIGURED untuk semua email", () => {
     const b = buatBackend({ modeDemo: false });
     daftar(b);
-    for (const email of [EMAIL, "tidak-ada@contoh.test", "demo@nandor.com"]) {
+    for (const email of [EMAIL, "tidak-ada@contoh.test", "demo@nandur.com"]) {
       const r = post(b, "/auth/forgot-password", { email });
       expect(r.status).toBe(503);
       expect(kode(r)).toBe("EMAIL_NOT_CONFIGURED");
     }
   });
 
-  it.each(["demo@nandor.com", "admin@nandur.test", "petani@nandur.test", "pembeli@nandur.test"])("akun demo bersama %s: 409 DEMO_ACCOUNT di lupa, atur ulang, dan ganti", (email) => {
+  it.each(["demo@nandur.com", "admin@nandur.test", "petani@nandur.test", "pembeli@nandur.test"])("akun demo bersama %s: 409 DEMO_ACCOUNT di lupa, atur ulang, dan ganti", (email) => {
     const b = buatBackend();
     const lupa = post(b, "/auth/forgot-password", { email });
     expect([lupa.status, kode(lupa)]).toEqual([409, "DEMO_ACCOUNT"]);
     const atur = post(b, "/auth/reset-password", { email, code: "123456", password: "sandi-baru-1" });
     expect([atur.status, kode(atur)]).toEqual([409, "DEMO_ACCOUNT"]);
-    const a = (masuk(b, "password123", email).body as Auth).data;
-    const ganti = post(b, "/auth/change-password", { currentPassword: "password123", newPassword: "sandi-baru-1" }, a.accessToken);
+    const a = (masuk(b, "user123", email).body as Auth).data;
+    const ganti = post(b, "/auth/change-password", { currentPassword: "user123", newPassword: "sandi-baru-1" }, a.accessToken);
     expect([ganti.status, kode(ganti)]).toEqual([409, "DEMO_ACCOUNT"]);
-    expect(masuk(b, "password123", email).status).toBe(200);
+    expect(masuk(b, "user123", email).status).toBe(200);
   });
 
   it("kode benar mengganti kata sandi, sekali pakai, dan mencabut semua sesi", () => {
@@ -203,8 +203,8 @@ describe("tambahan kontrak", () => {
 
   it("petani yang ditolak melihat alasannya di /me", () => {
     const b = buatBackend();
-    const admin = (masuk(b, "password123", "admin@nandur.test").body as Auth).data.accessToken;
-    const p2 = (masuk(b, "password123", "petani2@nandur.test").body as Auth).data;
+    const admin = (masuk(b, "user123", "admin@nandur.test").body as Auth).data.accessToken;
+    const p2 = (masuk(b, "user123", "petani2@nandur.test").body as Auth).data;
     expect(post(b, `/admin/users/${p2.user.id}/verify`, { approve: false, reason: "Foto KTP buram." }, admin).status).toBe(200);
     const saya = b.tangani({ method: "GET", jalur: "/me", token: p2.accessToken });
     expect((saya.body as { data: { rejectionReason: string | null } }).data.rejectionReason).toBe("Foto KTP buram.");
@@ -224,7 +224,7 @@ describe("simpanan versi lama", () => {
   it("diganti data contoh baru tanpa galat, dan semua layar tahap 2 punya datanya", () => {
     expect(VERSI_KEADAAN).toBeGreaterThan(1);
     const b = buatBackend({ keadaan: lama() });
-    const a = (masuk(b, "password123", "petani@nandur.test").body as Auth).data;
+    const a = (masuk(b, "user123", "petani@nandur.test").body as Auth).data;
     const lahan = b.tangani({ method: "GET", jalur: "/lands", token: a.accessToken });
     expect(lahan.status).toBe(200);
     const daftarLahan = (lahan.body as { data: { status: string; rejectionReason: string | null }[] }).data;
@@ -243,12 +243,12 @@ describe("simpanan versi lama", () => {
 });
 
 describe("lahan, verifikasi, permintaan, panduan", () => {
-  const sesi = (b: B, email: string) => (masuk(b, "password123", email).body as Auth).data.accessToken;
+  const sesi = (b: B, email: string) => (masuk(b, "user123", email).body as Auth).data.accessToken;
   const isiLahan = { name: "Kebun Uji", province: "Jawa Barat", regency: "Kabupaten Contoh", district: "Kecamatan Contoh", address: "Blok Uji", areaHa: 1, elevationM: 500, soilType: "Lempung", lat: -6.9, lng: 107.1 };
 
   it("lahan: peran menentukan tujuan, ditolak lalu diperbaiki dan diajukan lagi", () => {
     const b = buatBackend();
-    const penanam = sesi(b, "demo@nandor.com");
+    const penanam = sesi(b, "demo@nandur.com");
     const admin = sesi(b, "admin@nandur.test");
     const buat = post(b, "/lands", isiLahan, penanam);
     expect(buat.status).toBe(201);
@@ -280,7 +280,7 @@ describe("lahan, verifikasi, permintaan, panduan", () => {
     expect(post(b, `/admin/users/${t.user.id}/verify`, { approve: false, reason: "Foto KTP buram." }, admin).status).toBe(200);
     expect(JSON.stringify(b.tangani({ method: "GET", jalur: "/notifications", token: t.accessToken }).body)).toContain("Foto KTP buram.");
     expect(post(b, "/me/verification", isi, t.accessToken).status).toBe(200);
-    expect(post(b, "/me/verification", isi, sesi(b, "demo@nandor.com")).status).toBe(403);
+    expect(post(b, "/me/verification", isi, sesi(b, "demo@nandur.com")).status).toBe(403);
   });
 
   it("permintaan pembeli: buat, terlihat petani, tutup", () => {
